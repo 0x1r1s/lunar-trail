@@ -4,8 +4,14 @@ A short browser game about building the first base on the Moon. You make ten dec
 
 ## Play
 
-- **[Full-scene layout](https://0x1r1s.github.io/lunar-trail/)**: the Moon fills the screen and the decisions sit in a console at the bottom. Works on phones.
-- **[Classic layout](https://0x1r1s.github.io/lunar-trail/classic.html)**: a picture strip on top with panels underneath.
+**[Play Lunar Trail](https://0x1r1s.github.io/lunar-trail/)** in any modern browser, on a computer or a phone.
+
+There are two versions, chosen at the start:
+
+- **Kids (8 to 12):** simpler words, a bigger budget and smaller risks. Hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help (for a points penalty).
+- **Teens and adults:** the full challenge. Astronauts can be sent home, and the mission ends if the money or supplies run out.
+
+Science and public support pay out every phase, so investing early in discovery or outreach grows your income. Some systems work better together: a reactor makes the oxygen furnace and smelter cheaper, a greenhouse plus water recycling cuts supply use, and Moon bricks make every later building cheaper.
 
 Scores are saved in your browser only. No personal data is collected.
 

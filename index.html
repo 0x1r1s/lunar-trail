@@ -261,6 +261,7 @@ table.nums td:last-child{text-align:right;white-space:nowrap;padding-right:0}
 .landerbox{position:sticky;top:12px}
 @media (max-width:760px){.landerbox{position:static}}
 .drow{display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;background:var(--panel);border:2px solid var(--line);padding:12px 14px;margin-bottom:10px}
+.drow{cursor:pointer;user-select:none} .drow:hover{border-color:var(--line2)} .drow.out{cursor:not-allowed}
 .drow.out .crate{opacity:.35}
 .drow h3{font-size:18px;color:#fff;font-weight:400} .drow p{margin:3px 0 0;color:var(--muted);font-size:14px}
 .dmeta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;color:var(--gold);white-space:nowrap} .dmeta .left{color:var(--dim);font-size:14px}
@@ -632,12 +633,14 @@ html,body{overscroll-behavior:none}
       <div><label class="lab" for="in-init">INITIALS</label><input class="in" id="in-init" maxlength="3" placeholder="AAA" autocomplete="off" autocapitalize="characters"></div>
       <div><label class="lab" for="in-name">MISSION NAME</label><input class="in" id="in-name" maxlength="24" placeholder="e.g. Polar Dawn" autocomplete="off"></div>
     </div>
-    <div class="lab">CHOOSE YOUR BACKGROUND</div>
+    <div class="lab">WHO IS PLAYING?</div>
+    <div class="roles two-col" id="ages"></div>
+    <div class="lab" style="margin-top:26px">CHOOSE YOUR BACKGROUND</div>
     <div class="roles" id="roles"></div>
     <div class="lab" style="margin-top:26px">CHOOSE A MISSION</div>
     <div class="roles two-col" id="modes"></div>
-    <div class="lab" style="margin-top:26px">CHOOSE A DETAIL LEVEL</div>
-    <div class="roles two-col" id="levels"></div>
+    <div id="levels-wrap"><div class="lab" style="margin-top:26px">CHOOSE A DETAIL LEVEL</div>
+    <div class="roles two-col" id="levels"></div></div>
     <div class="nav">
       <button class="btn ghost" id="back-title"><span aria-hidden="true">&lt;</span> BACK</button>
       <button class="btn" id="go-crew" disabled>NEXT <span aria-hidden="true">&gt;</span></button>
@@ -671,7 +674,7 @@ html,body{overscroll-behavior:none}
     <div class="pack">
       <div class="depot">
         <div class="lab">SUPPLY DEPOT</div>
-        <p class="note" style="margin:0 0 12px">Drag a crate into the lander, or tap it. Tap a loaded crate to take it back out.</p>
+        <p class="note" style="margin:0 0 12px">Tap an item to load it, or drag its crate into the lander. Tap a loaded crate to take it back out.</p>
         <div id="depot"></div>
       </div>
       <div class="landerbox">
@@ -859,7 +862,7 @@ const CORE={
     calc:S=> S.f.site==='floor'
       ? {budget:-65,build:1,indep:6,days:6,flags:{power:'solar',solar:1},out:'Robots string a cable up the crater wall to an array on the sunlit rim. Power flows down into the dark.',fact:'Sunlight never reaches the floor of a permanently shadowed crater. Real plans put solar arrays on the sunlit rim and send the power down by cable or by laser beam.'}
       : {budget:-35,build:1,indep:S.f.site==='rim'?10:8,flags:{power:'solar',solar:1},out:S.f.site==='rim'?'On the ridge, the panels catch sunlight almost around the clock.':'Plenty of power by day. The two-week night is going to be a problem.',fact:'At the poles the Sun sits on the horizon, so NASA is developing solar arrays that stand upright on tall masts and rotate to face it.'}},
-   {tech:['fsp'],label:'SMALL NUCLEAR REACTOR',desc:'Steady power anywhere, day or night. It is expensive and slow to set up, and launching a reactor makes the public nervous.',
+   {tech:['fsp'],label:'SMALL NUCLEAR REACTOR',desc:'Steady power anywhere, day or night. It is expensive and slow to set up, and launching a reactor makes the public nervous. Later, it makes the oxygen furnace and the smelter 30% cheaper.',
     calc:S=>({budget:-95,build:1,supplies:4,indep:12,days:5,support:-6,flags:{power:'nuclear'},out:'The reactor hums along, in sunlight or darkness.',fact:'NASA’s Fission Surface Power project is developing small reactors for the Moon, with early designs around 40 kilowatts, enough for a small outpost.'})},
    {tech:['fuelcell'],label:'FUEL CELLS FROM EARTH',desc:'Cheap, quick, and they make drinking water as they run. But the power is weak, and fresh tanks must keep arriving.',
     calc:S=>({budget:-10,supplies:6,imports:1,flags:{power:'weak'},out:'It works, but power is rationed and the base now depends on regular deliveries.',fact:'Apollo spacecraft ran on fuel cells and batteries. That was fine for a few days, but everything had to be carried from Earth.'})},
@@ -874,7 +877,7 @@ const CORE={
       : {budget:S.f.site==='floor'?-35:-55,build:1,supplies:S.f.site==='floor'?8:4,indep:S.f.site==='floor'?20:18,science:8,days:S.f.site==='floor'?4:10,risk:{p:S.f.site==='floor'?0.35:0.45,budget:-15,days:5,guard:'parts',text:'In the extreme cold a drill motor seizes. Replacing it costs money and weeks of work before any water flows.',saved:'A drill motor seizes in the cold, but your spare parts get it turning again.'},flags:{water:'ice'},out:'The first melted ice flows into the tanks. The crew toast with Moon water.',fact:'When NASA crashed the LCROSS probe into Cabeus crater in 2009, the debris was about 5.6% water ice by mass. Nobody has drilled it yet; that is a key goal of coming missions.'}},
    {label:'SHIP WATER FROM EARTH',desc:'Full tanks next week, with no risk. But you will pay for a refill flight in every phase from now on.',
     calc:S=>({budget:-30,supplies:26,imports:1,flags:{water:'import'},out:'The tanks are full, but every refill means another cargo flight.',fact:'Water is heavy. Landing one kilogram on the Moon takes many kilograms of rocket and propellant, which is the whole argument for using what is already there.'})},
-   {tech:['eclss'],label:'RECYCLE EVERY DROP',desc:'Clean and reuse urine, sweat and humid air, like on the Space Station.',
+   {tech:['eclss'],label:'RECYCLE EVERY DROP',desc:'Clean and reuse urine, sweat and humid air, like on the Space Station. Add a greenhouse later to close the loop and cut supply use.',
     calc:S=>({budget:-25,build:1,supplies:6,indep:12,flags:{water:'recycle'},out:'Yesterday’s coffee becomes tomorrow’s coffee. The crew try not to think about it.',fact:'The International Space Station now recovers about 98% of its water, including from urine and sweat.'})},
   ]},
  AIR:{icon:'air',title:'Make air',flag:'air',
@@ -899,7 +902,7 @@ const CORE={
    {tech:['inflatable'],label:'INFLATABLE HABITAT',desc:'Roomy, comfortable and ready in two days. But its thin walls lose heat in every phase and will not stop a solar storm.',
     calc:S=>({budget:-20,supplies:4,science:4,support:6,flags:{home:'inflatable'},out:'In two days the crew have more room than they have had since leaving Earth.',fact:'Inflatable modules pack small and expand in space. A test module called BEAM has been attached to the Space Station since 2016.'})},
    {tech:S=>S.f.site==='mare'?['lavatube']:['sinter'],label:S=>S.f.site==='mare'?'MOVE INTO A LAVA TUBE':'BUILD A BRICK SHELL',
-    desc:S=>S.f.site==='mare'?'A natural cave left by ancient lava, with a thick rock roof. Nobody has explored one.':'Bake soil into bricks and build a shield wall around the habitat.',
+    desc:S=>S.f.site==='mare'?'A natural cave left by ancient lava, with a thick rock roof. Nobody has explored one.':'Bake soil into bricks and build a shield wall around the habitat. Every later building costs 20% less.',
     calc:S=> S.f.site==='mare'
       ? {budget:-35,science:20,support:5,flags:{home:'cave',shield:1},risk:{p:0.5,crew:-1,guard:'med',text:'A rockfall during the descent injures {name}, who has to return to Earth.',saved:'A rockfall injures {name}, but your medical supplies get them back on their feet.'},out:'The crew set up home under a roof of solid rock.',fact:'Orbiters have photographed deep pits on the lunar plains. In 2024, radar data showed that one in the Sea of Tranquillity opens into a cave, probably an old lava tube.'}
       : {budget:-55,build:1,indep:11,days:6,flags:{home:'brick',shield:1,bricks:1},out:'The first building made on the Moon, from the Moon, stands around your habitat.',fact:'Heating lunar soil to about 1,100 °C fuses it into bricks as strong as concrete, with no water or cement needed.'}},
@@ -919,7 +922,7 @@ const CORE={
  INDUSTRY:{icon:'factory',title:'Start making things',flag:'ind',
   text:S=>'Spare parts take months to arrive. Your engineers want to start making things from Moon dust.',
   choices:[
-   {tech:['sinter','pad'],label:'BRICKS AND A LANDING PAD',desc:'Bake soil into bricks and pave the landing zone.',
+   {tech:['sinter','pad'],label:'BRICKS AND A LANDING PAD',desc:S=>'Bake soil into bricks and pave the landing zone.'+(S.f.bricks?'':' Later buildings cost 20% less.'),
     calc:S=>({budget:-25,build:1,supplies:3,indep:10,days:3,flags:{ind:'pad',bricks:1},out:'The next lander sets down on a smooth brick pad, without a dust storm.',fact:'NASA is funding work on robots that could build landing pads, roads and shelters on the Moon by melting or 3D-printing the soil itself.'})},
    {tech:['mre'],label:'METAL AND SOLAR PANELS',desc:S=>S.f.power==='weak'?'Smelt the soil for iron, aluminium and silicon. It needs far more power than you have.':'Smelt the soil for iron, aluminium and silicon, then make your own panels.',
     calc:S=> S.f.power==='weak'
@@ -942,6 +945,41 @@ const CORE={
    {tech:['science'],label:'A SCIENCE OUTPOST',desc:'Telescopes, drills and labs. No income, but a lot of discovery.',
     calc:S=>({budget:-40,science:30,support:6,flags:{end:'science'},out:'Your instruments start answering questions people have asked for centuries.',fact:'The Moon’s craters keep a record of the early solar system that Earth’s weather has erased, and its far side is shielded from our radio noise, ideal for telescopes.'})},
   ]},
+};
+// simpler words for the kids version of the eight phases: intro text, then one line per choice (same order as CORE)
+const KID={
+ LANDING:{text:'Your spaceship is flying around the Moon. Where should you build your base?',c:[
+  'A sunny hilltop near the South Pole, right next to a dark crater full of ice. Landing on it is tricky!',
+  'Land right on the ice, in a crater where the Sun never shines. Great for science, but very, very cold.',
+  'A big flat plain, like where the Apollo astronauts landed. Easy and cheap, but there is no ice and the nights are very long.']},
+ POWER:{text:'The lander’s batteries only last three days. Your base needs power!',c:[
+  S=>S.f.site==='floor'?'No sunshine reaches the crater, so put solar panels up on the sunny edge and run a long cable down.':'Big solar panels that turn to follow the Sun.',
+  'A small nuclear power plant. It works day and night, but it costs a lot and some people are nervous about it. Later, it makes big machines cheaper!',
+  'Cheap and quick, and they even make water. But the power is weak, and you have to keep buying new fuel from Earth.']},
+ WATER:{text:'Astronauts need lots of water, and sending it from Earth costs a fortune.',c:[
+  S=>S.f.site==='mare'?'There is no ice here. You can cook a tiny bit of water out of the dirt.':'Dig up Moon ice and melt it into water.',
+  'Water arrives next week, with no risk. But you will pay for another delivery every phase.',
+  'Clean and reuse every drop, even sweat! Build a greenhouse later and the two work together.']},
+ AIR:{text:'The oxygen tanks are running low. Astronauts need oxygen to breathe, and rockets need it too.',c:[
+  S=>S.f.water==='ice'?'Zap your Moon ice with electricity to make air to breathe and fuel for rockets.':'Zap water with electricity to make air. But you have no ice, so there is not much water to spare.',
+  S=>'Melt Moon dirt to pull the oxygen out of it. It needs lots of power.'+(S.f.power==='nuclear'?' Your reactor makes it cheaper!':''),
+  'Easy and safe. But you pay for a delivery every phase.']},
+ SHELTER:{text:'The crew are still living in the lander. They need a real home that keeps out the Sun’s dangerous rays.',c:[
+  'Cover the home with a big pile of Moon dirt. Cheap and safe, but slow.',
+  'A home you blow up like a bouncy castle, ready in two days! But it gets cold, and it will not block a solar storm.',
+  S=>S.f.site==='mare'?'Move into a cave made by old lava, with a thick rock roof. Nobody has ever been inside one!':'Bake Moon dirt into bricks and build a strong wall. Every building after this costs less!']},
+ FOOD:{text:'The space meals are running low, and everyone is bored of them.',c:[
+  S=>'Grow real plants under special lamps.'+(S.f.water==='recycle'?' With your water recycler, nothing goes to waste!':''),
+  'Lots more space food. Safe, but boring, and you pay for deliveries every phase.',
+  'A few trays of quick salad plants to go with the space food.']},
+ INDUSTRY:{text:'Spare parts take months to come from Earth. Can you make things out of Moon dirt?',c:[
+  'Bake bricks and build a landing pad, so rockets don’t blast dust everywhere.',
+  'Melt Moon dirt to get metal, then make your own solar panels. It needs lots of power.',
+  'Keep buying parts from Earth. No risk, but you pay every phase.']},
+ FUTURE:{text:'Your base works! What should it become?',c:[
+  S=>S.f.fuel?'Sell rocket fuel to spaceships passing by.':'Sell rocket fuel. But you don’t make any fuel yourself, so there is not much to sell.',
+  'Dig up a rare gas called helium-3 and sell it on Earth.',
+  'Telescopes, drills and labs. No money, but lots of discoveries!']},
 };
 const CORE_ORDER=['LANDING','POWER','WATER','AIR','SHELTER','FOOD','INDUSTRY','FUTURE'];
 
@@ -1290,7 +1328,13 @@ function openNotebook(){ const have=notebook(); const m=$('tech-modal');
   $('tech-back').hidden=true; m.classList.add('on'); m.querySelector('.pane').scrollTop=0; }
 
 // ---------- state
-let S=null, sel=-1, mode='choose', last=null, setup={bg:null,daily:true,deep:false,names:CREWDEF.map(c=>c.def),cargo:{}}; try{ setup.deep=localStorage.getItem('lunar-trail-deep')==='1'; }catch(e){}
+let S=null, sel=-1, mode='choose', last=null, setup={bg:null,daily:true,deep:false,names:CREWDEF.map(c=>c.def),cargo:{},kids:false}; try{ setup.deep=localStorage.getItem('lunar-trail-deep')==='1'; setup.kids=localStorage.getItem('lunar-trail-kids')==='1'; }catch(e){}
+const KIDS_BUDGET=100, KIDS_RISK=0.6, RESCUE_PTS=150;
+const deep=()=>setup.deep&&!(S&&S.kids);
+// income paid at the end of every phase: research grants from science, funding from public support
+function grants(){ return Math.min(30,Math.round(S.science*0.2)); }
+function funding(){ return Math.round((S.support-50)*0.4); }
+function income(){ return grants()+funding()-S.imports*10; }
 function today(){ return new Date().toISOString().slice(0,10); }
 function hash32(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return h>>>0; }
 function rnd(tag){ return hash32(S.seed+'|'+tag)/4294967296; }
@@ -1302,9 +1346,9 @@ function cargoMass(c){ return CARGO.reduce((a,x)=>a+(c[x.k]||0)*x.mass,0); }
 function cargoCost(c){ return CARGO.reduce((a,x)=>a+(c[x.k]||0)*x.cost,0); }
 function newGame(){
   const bg=setup.bg; const cargo={}; for(const c of CARGO) cargo[c.k]=setup.cargo[c.k]||0;
-  S={bg:bg.id,bgName:bg.name,mult:bg.mult,build:bg.build||1,sciMult:bg.sci||1,init:setup.init,name:setup.name,daily:setup.daily,date:today(),
+  S={bg:bg.id,bgName:bg.name,mult:bg.mult,build:bg.build||1,sciMult:bg.sci||1,init:setup.init,name:setup.name,daily:setup.daily,date:today(),kids:!!setup.kids,rescues:0,
      seed: setup.daily? 'daily-'+today() : 'free-'+Math.random().toString(36).slice(2),
-     budget:bg.budget-cargoCost(cargo),supplies:60+4*(cargo.rations||0),indep:0,science:0,support:50,day:1,imports:0,
+     budget:startBudget()-cargoCost(cargo),supplies:60+4*(cargo.rations||0),indep:0,science:0,support:50,day:1,imports:0,
      crew:CREWDEF.map((c,i)=>({job:c.job,title:c.title,col:c.col,name:(setup.names[i]||c.def).slice(0,14),here:true})),
      cargo,cargo0:{...cargo},f:{},journal:[],facts:[],tech:[],moments:[],builtTech:{},mapMode:false,picks:{},qi:0,queue:[],over:null,quiz:0,nightNow:false,lostNames:[]};
   // build the mission from the seed
@@ -1325,10 +1369,18 @@ function current(){ const q=S.queue[S.qi]; if(!q) return null;
   return {type:'event',id:q[2],key:'SURPRISE',icon:'alert',...EVENTS[q[2]]}; }
 function coreIndex(){ let n=0; for(let i=0;i<S.qi&&i<S.queue.length;i++) if(S.queue[i][0]==='core') n++; return n; }
 
+function startBudget(){ return setup.bg.budget+(setup.kids?KIDS_BUDGET:0); }
 function preview(calc){ const r=calc(S); const o={budget:0,supplies:0,indep:0,science:0,support:0,days:0,imports:0,crewLoss:0,...r};
-  if(o.budget<0){ let m=1; if(o.build) m*=S.build*(crewHere('eng')?0.9:1); if(o.orbit) m*=crewHere('pilot')?0.7:1; o.budget=Math.round(o.budget*m); }
+  const f=o.flags||{}; o.syn=[];
+  if(o.budget<0){ let m=1; if(o.build) m*=S.build*(crewHere('eng')?0.9:1); if(o.orbit) m*=crewHere('pilot')?0.7:1;
+    // systems that reward being combined
+    if(S.f.power==='nuclear'&&(f.air==='dust'||f.ind==='smelter')){ m*=0.7; o.syn.push('REACTOR POWER: -30% COST'); }
+    if(S.f.bricks&&o.build){ m*=0.8; o.syn.push('MOON BRICKS: -20% COST'); }
+    o.budget=Math.round(o.budget*m); }
+  if(f.food==='farm'&&S.f.water==='recycle'){ o.flags={...f,loop:1}; o.syn.push('CLOSED LOOP WITH YOUR RECYCLER: -3% SUPPLY USE EACH PHASE'); }
   if(o.science>0) o.science=Math.round(o.science*S.sciMult*(crewHere('geo')?1.25:1));
-  if(o.risk){ const r={...o.risk}; let p=r.p; const by=[]; if(r.crew&&crewHere('doc')){ p-=0.15; by.push('YOUR DOCTOR'); } const gn= r.guard? (S.cargo[r.guard]||0) : 0; if(gn){ p-=0.15*gn; by.push(CARGO_BY[r.guard].name.toUpperCase()); }
+  if(S.kids&&o.crewLoss){ o.crewLoss=0; o.kidHurt=1; o.supplies-=5; o.days+=3; }
+  if(o.risk){ const r={...o.risk}; let p=r.p*(S.kids?KIDS_RISK:1); const by=[]; if(r.crew&&crewHere('doc')){ p-=0.15; by.push('YOUR DOCTOR'); } const gn= r.guard? (S.cargo[r.guard]||0) : 0; if(gn){ p-=0.15*gn; by.push(CARGO_BY[r.guard].name.toUpperCase()); }
     p=Math.min(0.7,Math.round(p*20)/20); if(p<0.25){ o.safeBy=by; o.risk=null; } else { r.p=p; r.by=by; r.covered=false; o.risk=r; } }
   return o; }
 function chipsFor(o,actual){
@@ -1338,6 +1390,8 @@ function chipsFor(o,actual){
   if(o.indep) a.push(['+'+o.indep+' INDEPENDENCE','warn']);
   if(o.science>0) a.push(['+'+o.science+' SCIENCE','sci']);
   if(o.support) a.push([(o.support>0?'+':'')+o.support+' SUPPORT',o.support>0?'good':'bad']);
+  if(!actual){ const sup=o.support+(o.science>0?Math.round(o.science/5):0); const d=Math.round(Math.max(0,o.science)*0.2+sup*0.4); if(Math.abs(d)>=2) a.push([(d>0?'+':'-')+'$'+Math.abs(d)+'M INCOME EACH PHASE',d>0?'good':'bad']); }
+  for(const s of o.syn||[]) a.push(['SYNERGY: '+s,'sci']);
   if(o.days) a.push(['+'+o.days+' DAYS','warn']);
   if(o.crewLoss) a.push(['-'+o.crewLoss+' CREW','bad']);
   if(o.imports) a.push(['RESUPPLY $10M EACH PHASE','bad']);
@@ -1350,20 +1404,33 @@ function chipsFor(o,actual){
 }
 // apply an outcome object; returns {out, o}
 function applyOutcome(o,item){
-  let out=o.out||''; let lost=null;
-  const lose=(pref)=>{ const m= pref==='ill'? pickCrew('ill',true) : pickCrew('loss'); if(m){ m.here=false; lost=m; S.lostNames.push(m.name); S.support=Math.max(0,S.support-12); } return m; };
+  let out=o.out||''; let lost=null, hurt=null;
+  // kids mode: nobody is sent home; a hurt astronaut rests and the base pays in supplies and days
+  const lose=(pref,paid)=>{ const m= pref==='ill'? pickCrew('ill',true) : pickCrew('loss'); if(!m) return m;
+    if(S.kids){ hurt=m; if(!paid){ o.supplies-=5; o.days+=3; } return m; }
+    m.here=false; lost=m; S.lostNames.push(m.name); S.support=Math.max(0,S.support-12); return m; };
   if(o.use&&S.cargo[o.use]>0) S.cargo[o.use]--;
   o.roll= o.risk? rnd('risk'+S.qi) : 1;
   if(o.risk&&o.roll<o.risk.p){
     if(o.risk.covered){ S.cargo[o.risk.guard]--; o.usedGuard=o.risk.guard; const m= o.risk.crew? (o.who==='ill'? pickCrew('ill',true) : pickCrew('loss')) : null; out=(o.risk.saved||o.risk.text).replace('{name}',m?m.name:'An astronaut'); }
     else { if(o.risk.crew){ const m=lose(o.who); o.crewLoss=(o.crewLoss||0)+1; out=o.risk.text.replace('{name}',m?m.name:'An astronaut'); } for(const k of ['supplies','budget','support','days','indep','science']) if(o.risk[k]){ o[k]+=o.risk[k]; out=o.risk.text; } o.hit=true; }
-  } else if(o.crewLoss){ const m=lose(o.who); out=out.replace('{name}',m?m.name:'An astronaut'); }
+  } else if(o.crewLoss||o.kidHurt){ const m=lose(o.who,o.kidHurt); out=out.replace('{name}',m?m.name:'An astronaut'); }
+  if(hurt){ o.crewLoss=0; out=hurt.name+' gets hurt and has to rest in the sick bay for a few days. Don’t worry: '+hurt.name+' feels better soon and gets back to work.'; }
   out=out.replace('{name}','An astronaut');
   S.budget+=o.budget; S.supplies=Math.min(100,S.supplies+o.supplies); S.indep=Math.min(100,S.indep+o.indep); S.science=Math.max(0,S.science+o.science);
   S.support=Math.max(0,Math.min(100,S.support+o.support+(o.science>0?Math.round(o.science/5):0))); S.imports+=o.imports; S.day+=o.days;
   if(o.days){ const extra=Math.round(o.days*0.4); S.supplies-=extra; o.delayCost=extra; }
   Object.assign(S.f,o.flags||{});
-  return {out,lost};
+  return {out,lost,hurt};
+}
+// kids mode: running out of money or supplies brings help from Earth instead of ending the mission. Returns a note, or ''.
+function rescue(){
+  if(!S.kids) return '';
+  let note='';
+  if(S.budget<0){ S.budget+=80; S.rescues++; note+='You ran out of money, so people on Earth raised $80M to keep the base going. That costs you '+RESCUE_PTS+' points. '; }
+  if(S.supplies<=0){ S.supplies=25; S.rescues++; note+='You ran out of supplies, so an emergency rocket brought more. That costs you '+RESCUE_PTS+' points.'; }
+  if(note) S.journal.push(['HELP FROM EARTH',note.trim()]);
+  return note.trim();
 }
 function checkOver(){
   if(crewCount()<2) S.over='With fewer than two astronauts left, the base could not be run safely. The mission was called home.';
@@ -1382,6 +1449,11 @@ function buildSetup(){
   [[true,'DAILY MISSION','Everyone in the world gets the same surprises today. The fairest way to compete.'],[false,'FREE PLAY','A fresh mix of situations and surprises every time.']].forEach(([d,t,p])=>{
     const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.daily===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
     b.addEventListener('click',()=>{ sfx('pick'); setup.daily=d; for(const x of mh.children) x.setAttribute('aria-pressed',String(x===b)); }); mh.appendChild(b); });
+  const ah=$('ages'); ah.innerHTML='';
+  [[true,'KIDS (8 TO 12)','Simpler words, a bigger budget and smaller risks. Nobody gets sent home: hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help.'],[false,'TEENS AND ADULTS','The full challenge. Astronauts can be sent home, and the mission ends if the money or supplies run out.']].forEach(([d,t,p])=>{
+    const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.kids===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
+    b.addEventListener('click',()=>{ sfx('pick'); setup.kids=d; try{ localStorage.setItem('lunar-trail-kids',d?'1':'0'); }catch(e){} for(const x of ah.children) x.setAttribute('aria-pressed',String(x===b)); $('levels-wrap').hidden=d; }); ah.appendChild(b); });
+  $('levels-wrap').hidden=setup.kids;
   const lh=$('levels'); lh.innerHTML='';
   [[false,'EXPLORER','The story and the key facts. Tech files are one tap away if you get curious.'],[true,'ENGINEER','Real machines, chemical reactions and yields shown as you play, and a tougher bonus round.']].forEach(([d,t,p])=>{
     const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.deep===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
@@ -1394,15 +1466,15 @@ function checkSetup(){ const i=$('in-init').value.toUpperCase().replace(/[^A-Z0-
 const CRATE_COL={parts:'#9aa3b0',rations:'#6ec6ff',batt:'#f5c542',shelter:'#4ade80',med:'#f87171',radio:'#c4a1ff',seeds:'#9ad89a'};
 function buildCargo(){
   for(const c of CARGO) if(setup.cargo[c.k]===undefined) setup.cargo[c.k]=0;
-  $('cg-start').textContent='$'+setup.bg.budget+'M';
+  $('cg-start').textContent='$'+startBudget()+'M';
   const depot=$('depot'), bay=$('bay'), note=$('pack-note'); depot.innerHTML='';
   const say=(m,bad)=>{ note.textContent=m; note.style.color= bad?'var(--bad)':'var(--muted)'; if(bad){ const L=$('lander'); L.classList.remove('shake'); void L.offsetWidth; L.classList.add('shake'); sfx('bad'); } };
-  const why=c=>{ const mass=cargoMass(setup.cargo), cost=cargoCost(setup.cargo); if(setup.cargo[c.k]>=c.max) return 'You already have as much '+c.name.toLowerCase()+' as could ever be useful.'; if(mass+c.mass>MASS_MAX) return 'Too heavy: the lander can only carry '+MASS_MAX+' tonnes.'; if(setup.bg.budget-cost-c.cost<150) return 'You need to keep at least $150M for the mission itself.'; return ''; };
+  const why=c=>{ const mass=cargoMass(setup.cargo), cost=cargoCost(setup.cargo); if(setup.cargo[c.k]>=c.max) return 'You already have as much '+c.name.toLowerCase()+' as could ever be useful.'; if(mass+c.mass>MASS_MAX) return 'Too heavy: the lander can only carry '+MASS_MAX+' tonnes.'; if(startBudget()-cost-c.cost<150) return 'You need to keep at least $150M for the mission itself.'; return ''; };
   const add=k=>{ const c=CARGO_BY[k], w=why(c); if(w){ say(w,true); return; } setup.cargo[k]++; sfx('pick'); say(c.name+' loaded.'); refresh(); };
   const remove=k=>{ if(setup.cargo[k]>0){ setup.cargo[k]--; sfx('click'); say(CARGO_BY[k].name+' taken out.'); refresh(); } };
   const overBay=e=>{ const rc=$('l-body').getBoundingClientRect(); return e.clientX>=rc.left-20&&e.clientX<=rc.right+20&&e.clientY>=rc.top-20&&e.clientY<=rc.bottom+30; };
   const refresh=()=>{ const mass=cargoMass(setup.cargo), cost=cargoCost(setup.cargo);
-    $('cg-mass').textContent=mass+' / '+MASS_MAX+' TONNES'; $('cg-mass').className='px'+(mass>=MASS_MAX?' over':''); $('cg-left').textContent='$'+(setup.bg.budget-cost)+'M';
+    $('cg-mass').textContent=mass+' / '+MASS_MAX+' TONNES'; $('cg-mass').className='px'+(mass>=MASS_MAX?' over':''); $('cg-left').textContent='$'+(startBudget()-cost)+'M';
     bay.innerHTML=''; for(const c of CARGO) for(let n=0;n<setup.cargo[c.k];n++){ const b=document.createElement('button'); b.type='button'; b.className='block'+(c.mass>1?' wide':''); b.style.background=CRATE_COL[c.k]; b.innerHTML=icon(c.icon)+'<span></span>'; b.querySelector('span').textContent=({parts:'PARTS',rations:'SUPPLIES',batt:'BATTERY',shelter:'SHELTER',med:'MED',radio:'RADIO',seeds:'SEEDS'})[c.k]; b.setAttribute('aria-label','Take out '+c.name); b.addEventListener('click',()=>remove(c.k)); bay.appendChild(b); }
     for(const c of CARGO){ const row=$('dp-'+c.k), left=c.max-setup.cargo[c.k]; row.querySelector('.left').textContent= left+' OF '+c.max+' LEFT'; row.classList.toggle('out',!!why(c)); }
     const sink=Math.round(mass*1.5); $('l-body').style.transform='translateY('+sink+'px)';
@@ -1411,6 +1483,7 @@ function buildCargo(){
     row.innerHTML='<button type="button" class="crate'+(c.mass>1?' wide':'')+'" style="background:'+CRATE_COL[c.k]+'" aria-label="Load '+c.name+'">'+icon(c.icon)+'</button><div class="dinfo"><h3 class="px"></h3><p></p></div><div class="dmeta px"><span>$'+c.cost+'M</span><span>'+c.mass+' t</span><span class="left"></span></div>';
     row.querySelector('h3').textContent=c.name; row.querySelector('p').textContent=c.desc; depot.appendChild(row);
     const tile=row.querySelector('.crate');
+    row.addEventListener('click',e=>{ if(e.target.closest('.crate')) return; add(c.k); });
     tile.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); add(c.k); } });
     tile.addEventListener('pointerdown',e=>{ if(e.button) return; e.preventDefault(); const sx=e.clientX, sy=e.clientY; let ghost=null;
       const move=ev=>{ if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){ ghost=tile.cloneNode(true); ghost.classList.add('dragging'); document.body.appendChild(ghost); }
@@ -1421,7 +1494,8 @@ function buildCargo(){
   note.textContent='\u00a0'; refresh();
 }
 function renderStats(prev){
-  const defs=[['budget','s-budget','coin','BUDGET','$'+S.budget+'M'],['crew','s-crew','crew','CREW',crewCount()+'<span class="lg"> / 4</span>'],['supplies','s-sup','box','SUPPLIES',S.supplies+'%'],['indep','s-ind','loop','INDEPENDENCE',S.indep+'%'],['science','s-sci','flask','SCIENCE',String(S.science)],['support','s-supp','heart','SUPPORT',S.support+'%'],['day','s-day','clock','DAY',S.day+'<span class="lg"> / '+DEADLINE+'</span>']];
+  const inc=income();
+  const defs=[['budget','s-budget','coin','BUDGET','$'+S.budget+'M'+(inc?'<span class="lg"> '+(inc>0?'+':'-')+'$'+Math.abs(inc)+'/PH</span>':'')],['crew','s-crew','crew','CREW',crewCount()+'<span class="lg"> / 4</span>'],['supplies','s-sup','box','SUPPLIES',S.supplies+'%'],['indep','s-ind','loop','INDEPENDENCE',S.indep+'%'],['science','s-sci','flask','SCIENCE',String(S.science)],['support','s-supp','heart','SUPPORT',S.support+'%'],['day','s-day','clock','DAY',S.day+'<span class="lg"> / '+DEADLINE+'</span>']];
   const cur={budget:S.budget,crew:crewCount(),supplies:S.supplies,indep:S.indep,science:S.science,support:S.support,day:S.day};
   $('stats').innerHTML=defs.map(([k,c,ic,l,v])=>'<div class="stat '+c+(prev&&prev[k]!==cur[k]?' flash':'')+'">'+icon(ic)+'<div><small>'+l+'</small><b>'+v+'</b></div></div>').join('');
   return cur;
@@ -1450,13 +1524,13 @@ function renderGame(prev){
   if(mode==='choose'){
     const it=current(); S.nightNow=!!it.night; S.stormNow= it.id==='storm'; S.sitNow= it.type==='sit'? it.id : null; if(it.id==='quake') addFx('quake'); if(it.id==='leak') addFx('meteor',{fx:0.55});
     if(it.type==='event'){ resolve(it,null); return; }
-    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(it.type==='sit'?' event':'')+'"><span class="ico">'+icon(it.icon)+'</span><div><small>'+esc(it.key)+'</small><h1>'+esc(it.title)+'</h1></div></div><p class="sit-text">'+esc(it.text(S))+'</p></div><div class="dk-r"><p class="your">&gt; YOUR DECISION</p><div class="choices" id="choices"></div><button class="btn confirm" id="confirm" disabled>CONFIRM DECISION</button></div>';
+    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(it.type==='sit'?' event':'')+'"><span class="ico">'+icon(it.icon)+'</span><div><small>'+esc(it.key)+'</small><h1>'+esc(it.title)+'</h1></div></div><p class="sit-text">'+esc(S.kids&&it.type==='core'&&KID[it.id]?KID[it.id].text:it.text(S))+'</p></div><div class="dk-r"><p class="your">&gt; YOUR DECISION</p><div class="choices" id="choices"></div><button class="btn confirm" id="confirm" disabled>CONFIRM DECISION</button></div>';
     const ch=$('choices');
     const pickChoice=i=>{ sel=i; sfx('pick'); ch.querySelectorAll('.choice').forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i))); $('confirm').disabled=false; setGhost(i); };
     chooser= it.type==='core'? {key: it.id==='LANDING'?'site':PHASE_KEY[it.id], flags: it.choices.map(c=>preview(c.calc).flags||{}), labels: it.choices.map(c=>val(c.label)), pick: pickChoice} : null;
     S.mapMode= it.type==='core'&&it.id==='LANDING'; GHOST=null; setGhost(sel);
     it.choices.forEach((c,i)=>{ const o=preview(c.calc); const tech=(val(c.tech)||[]).filter(x=>TECH[x]); const w=document.createElement('div'); w.className='cwrap'; const b=document.createElement('button'); b.className='choice'; b.type='button'; b.setAttribute('aria-pressed',String(i===sel));
-      b.innerHTML='<b>'+esc(val(c.label))+'</b><span class="d">'+esc(val(c.desc))+'</span>'+(setup.deep&&tech.length?'<span class="spec">'+esc(TECH[tech[0]].line)+'</span>':'')+'<span class="chips">'+chipsFor(o,false)+'</span>';
+      b.innerHTML='<b>'+esc(val(c.label))+'</b><span class="d">'+esc(val(S.kids&&it.type==='core'&&KID[it.id]?KID[it.id].c[i]:c.desc))+'</span>'+(deep()&&tech.length?'<span class="spec">'+esc(TECH[tech[0]].line)+'</span>':'')+'<span class="chips">'+chipsFor(o,false)+'</span>';
       b.addEventListener('click',()=>pickChoice(i));
       b.addEventListener('pointerenter',()=>setGhost(i)); b.addEventListener('focus',()=>setGhost(i));
       b.addEventListener('pointerleave',()=>setGhost(sel)); b.addEventListener('blur',()=>setGhost(sel)); w.appendChild(b);
@@ -1468,7 +1542,7 @@ function renderGame(prev){
     if(S.mapMode) sceneFocus(0.5); else if(chooser&&SLOT[chooser.key]) sceneFocus(SLOT[chooser.key][0]);
   } else {
     const r=last; const endNow=S.over||S.qi>=S.queue.length;
-    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>MISSION FACT</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"'+(setup.deep?' open':'')+'><summary>TECH FILE: '+esc(TECH[id].name.toUpperCase())+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
+    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>MISSION FACT</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"'+(deep()?' open':'')+'><summary>TECH FILE: '+esc(TECH[id].name.toUpperCase())+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
     $('next').addEventListener('click',()=>{ sfx('click'); S.nightNow=false; S.stormNow=false; S.sitNow=null; if(S.over){ finish(); } else if(S.qi>=S.queue.length){ startQuiz(); } else { const go=()=>{ mode='choose'; sel=-1; renderGame(); window.scrollTo(0,0); }; if(last.type==='core') phaseComplete(last.key,go); else go(); } });
     $('next').focus({preventScroll:true});
     if(r.type==='core') sceneFocus(r.key==='LANDING'? 0.16 : (SLOT[PHASE_KEY[r.key]]||[0.3])[0]);
@@ -1488,16 +1562,19 @@ function resolve(it,choice){
     else if((o.risk&&choice)||o.use||(it.type==='event'&&gain>sev)) S.moments.push({k,t:res.out,good:gain+(o.risk?50:0)+(o.use?30:0)}); }
   let upkeep='';
   if(it.type==='core'){
-    S.day+=25; const cold=(S.f.site==='floor'?1:0)+(S.f.home==='inflatable'?1:0); const drain=Math.max(3,11-Math.floor(S.indep/10))+cold, fee=S.imports*10; S.supplies-=drain; S.budget-=fee;
-    upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'');
-    if(S.support>=70){ S.budget+=10; upkeep+=' Strong public support added $10M to your budget.'; } else if(S.support<35){ S.budget-=15; upkeep+=' Weak public support cost you $15M in funding.'; }
+    S.day+=25; const cold=(S.f.site==='floor'?1:0)+(S.f.home==='inflatable'?1:0), loop=S.f.loop?3:0; const drain=Math.max(1,Math.max(3,11-Math.floor(S.indep/10))+cold-loop), fee=S.imports*10; S.supplies-=drain; S.budget-=fee;
+    upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'')+(loop?' Your greenhouse and water recycler work as a closed loop and saved '+loop+'%.':'');
+    const g=grants(), fu=funding(); S.budget+=g+fu;
+    if(g) upkeep+=' Your science earned $'+g+'M in research grants.';
+    if(fu>0) upkeep+=' Public support brought in $'+fu+'M of funding.'; else if(fu<0) upkeep+=' With public support below 50%, you lost $'+(-fu)+'M of funding.';
     const flagKey=CORE[it.id].flag; S.picks[it.id]={label:label.charAt(0)+label.slice(1).toLowerCase(),v:S.f[flagKey]};
   } else { S.day+= it.type==='sit'? 8 : 0; }
   if(o.delayCost) upkeep=(upkeep?upkeep+' ':'')+'The delay used another '+o.delayCost+'% of supplies.';
   S.supplies=Math.max(0,Math.min(100,S.supplies));
-  S.journal.push([it.key||it.id, label.charAt(0)+label.slice(1).toLowerCase()+'.'+(res.lost?' '+res.lost.name+' went home.':'')]);
+  S.journal.push([it.key||it.id, label.charAt(0)+label.slice(1).toLowerCase()+'.'+(res.lost?' '+res.lost.name+' went home.':'')+(res.hurt?' '+res.hurt.name+' was hurt but got better.':'')]);
   const fact=o.fact|| (o.factKey&&it.fact? it.fact[o.factKey] : (typeof it.fact==='string'? it.fact : ''));
   if(fact) S.facts.push(fact);
+  const help=rescue(); if(help) upkeep=(upkeep?upkeep+' ':'')+help;
   checkOver();
   last={type:it.type,key:it.key||it.id,icon:it.icon,label,out:res.out,o,upkeep,fact,tech};
   S.qi++; mode='result';
@@ -1615,9 +1692,9 @@ function fxFor(it,choice,o,res){
 let qz=null;
 function startQuiz(){
   const pool=QUIZ.filter(q=>S.facts.some(f=>f.includes(q.key))).map(q=>[rnd('q'+q.key),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  let qs=[]; if(setup.deep){ qs=S.tech.filter(id=>TECH[id].quiz).map(id=>[rnd('tq'+id),TECH[id].quiz]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3); }
+  let qs=[]; if(deep()){ qs=S.tech.filter(id=>TECH[id].quiz).map(id=>[rnd('tq'+id),TECH[id].quiz]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3); }
   for(const q of pool){ if(qs.length>=3) break; qs.push(q); } for(let i=0;qs.length<3;i++) qs.push(GENERAL_Q[i]);
-  qz={qs,i:0,right:0}; $('quiz-hint').textContent= setup.deep? 'Three questions from the tech files you opened up. Each right answer adds 40 points.' : 'Three questions from your mission. Each right answer adds 40 points.'; show('scr-quiz'); renderQuiz();
+  qz={qs,i:0,right:0}; $('quiz-hint').textContent= deep()? 'Three questions from the tech files you opened up. Each right answer adds 40 points.' : 'Three questions from your mission. Each right answer adds 40 points.'; show('scr-quiz'); renderQuiz();
 }
 function renderQuiz(){
   const q=qz.qs[qz.i]; const host=$('quiz'); const opts=q.a.map((t,i)=>[rnd('qo'+qz.i+t),t,i===0]).sort((a,b)=>a[0]-b[0]);
@@ -1634,7 +1711,7 @@ function renderQuiz(){
 // ---------- scoring, badges, real plans
 function scoreOf(){
   const late=S.day>DEADLINE; const tb= late? -(S.day-DEADLINE)*6 : (DEADLINE-S.day)*2;
-  const parts=[['Crew still on the Moon',crewCount()+' x 100',crewCount()*100],['Supplies in reserve',S.supplies+'% x 2',S.supplies*2],['Independence from Earth',S.indep+'% x 6',S.indep*6],['Science',S.science+' x 4',S.science*4],['Public support',S.support+'% x 3',S.support*3],['Budget left','$'+Math.max(0,S.budget)+'M x 0.5',Math.round(Math.max(0,S.budget)*0.5)],[late?'Days past the launch window':'Days ahead of the launch window', late? (S.day-DEADLINE)+' x -6' : (DEADLINE-S.day)+' x 2',tb],['Bonus round',S.quiz+' x 40',S.quiz*40]];
+  const parts=[['Crew still on the Moon',crewCount()+' x 100',crewCount()*100],['Supplies in reserve',S.supplies+'% x 2',S.supplies*2],['Independence from Earth',S.indep+'% x 6',S.indep*6],['Science',S.science+' x 4',S.science*4],['Public support',S.support+'% x 3',S.support*3],['Budget left','$'+Math.max(0,S.budget)+'M x 0.5',Math.round(Math.max(0,S.budget)*0.5)],[late?'Days past the launch window':'Days ahead of the launch window', late? (S.day-DEADLINE)+' x -6' : (DEADLINE-S.day)+' x 2',tb],['Bonus round',S.quiz+' x 40',S.quiz*40]].concat(S.rescues?[['Help from Earth',S.rescues+' x -'+RESCUE_PTS,-S.rescues*RESCUE_PTS]]:[]);
   const sum=parts.reduce((a,p)=>a+p[2],0); const done=!S.over; return {parts,sum,total:Math.round(sum*S.mult*(done?1:0.5)),done,late};
 }
 function rankOf(n){ return n>=2300?'LUNAR LEGEND':n>=1900?'BASE COMMANDER':n>=1500?'MISSION SPECIALIST':n>=1000?'ROOKIE ASTRONAUT':'SPACE TOURIST'; }
@@ -1692,7 +1769,7 @@ function finish(){
   $('e-place').textContent= better<30||played<=30? 'RANK #'+(better+1)+' OF '+played+(played===1?' MISSION':' MISSIONS')+' ON THIS DEVICE' : 'OUTSIDE THE TOP 30 OF '+played+' MISSIONS ON THIS DEVICE';
   lastResult={score:sc.total,rank:rankOf(sc.total),done:sc.done,name:S.name,daily:S.daily,date:S.date,stats:'CREW '+crewCount()+'/4   INDEPENDENCE '+S.indep+'%   DAY '+S.day};
   $('share-note').textContent='\u00a0';
-  submitScore({initials:S.init,mission:S.name,role:S.bgName,score:sc.total,done:sc.done,at:Date.now(),date:S.daily?S.date:''});
+  submitScore({initials:S.init,mission:S.name,role:(S.kids?'Kids, ':'')+S.bgName,score:sc.total,done:sc.done,at:Date.now(),date:S.daily?S.date:''});
 }
 
 // ---------- pixel-art Moon for the logo
@@ -1741,7 +1818,7 @@ const LKEY='lunar-trail-scores-v2';
 let DB=null, uid=null, shared={all:null,daily:null}, sharedState='off', lbTab='device', lastEntry=null, sharedNote='';
 function localScores(){ try{ return JSON.parse(localStorage.getItem(LKEY)||'[]'); }catch(e){ return []; } }
 function saveLocal(e){ try{ const a=localScores(); a.push(e); a.sort((x,y)=>y.score-x.score); localStorage.setItem(LKEY,JSON.stringify(a.slice(0,30))); }catch(err){} }
-function clean(e){ return {initials:String(e.initials||'???').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'???',mission:String(e.mission||'').slice(0,24),role:String(e.role||'').slice(0,20),score:Math.max(0,Math.min(99999,Math.round(Number(e.score)||0))),done:!!e.done,at:Number(e.at)||0,date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:''}; }
+function clean(e){ return {initials:String(e.initials||'???').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'???',mission:String(e.mission||'').slice(0,24),role:String(e.role||'').slice(0,28),score:Math.max(0,Math.min(99999,Math.round(Number(e.score)||0))),done:!!e.done,at:Number(e.at)||0,date:/^\d{4}-\d\d-\d\d$/.test(e.date||'')?e.date:''}; }
 function timeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]); }
 async function initShared(){
   try{ if(!window.claude||typeof window.claude.use!=='function') return;
