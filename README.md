@@ -8,7 +8,7 @@ A short browser game about building the first base on the Moon. You make ten dec
 
 There are two versions, chosen at the start:
 
-- **Kids (8 to 12):** simpler words, a bigger budget and smaller risks. Hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help (for a points penalty).
+- **Kids (8 to 12):** everything is written for young players, from the choices and outcomes to the facts, science cards and quiz. There is a bigger budget and smaller risks. Hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help (for a points penalty).
 - **Teens and adults:** the full challenge. Astronauts can be sent home, and the mission ends if the money or supplies run out.
 
 Science and public support pay out every phase, so investing early in discovery or outreach grows your income. Some systems work better together: a reactor makes the oxygen furnace and smelter cheaper, a greenhouse plus water recycling cuts supply use, and Moon bricks make every later building cheaper.

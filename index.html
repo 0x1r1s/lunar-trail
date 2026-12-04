@@ -296,7 +296,7 @@ table.nums td:last-child{text-align:right;white-space:nowrap;padding-right:0}
 .banner .view{overflow:hidden}
 #cv{transform-origin:0 0;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .zoomcard{position:absolute;z-index:4;left:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:rgba(15,20,32,.94);border:2px solid var(--gold);padding:12px 14px;line-height:1.4}
-.zoomcard[hidden]{display:none}
+.zoomcard[hidden]{display:none} .btn[hidden]{display:none}
 .zoomcard.right{left:auto;right:12px}
 .zoomcard b{display:block;font-size:22px;color:var(--gold);font-weight:400;line-height:1.1;margin-bottom:4px}
 .zoomcard p{margin:0 0 10px;font-size:15px;color:var(--ink)}
@@ -946,41 +946,227 @@ const CORE={
     calc:S=>({budget:-40,science:30,support:6,flags:{end:'science'},out:'Your instruments start answering questions people have asked for centuries.',fact:'The Moon’s craters keep a record of the early solar system that Earth’s weather has erased, and its far side is shielded from our radio noise, ideal for telescopes.'})},
   ]},
 };
-// simpler words for the kids version of the eight phases: intro text, then one line per choice (same order as CORE)
-const KID={
+// ---------- kids version: simpler words for everything a young player reads
+// KC: the eight phases (upper case) and the situations (lower case). Each choice: l label, d description,
+// out / hit (risk went wrong) / saved (cargo saved you) / fact / hurt (an astronaut needs rest). Any of them can be a function (S,o).
+const KC={
  LANDING:{text:'Your spaceship is flying around the Moon. Where should you build your base?',c:[
-  'A sunny hilltop near the South Pole, right next to a dark crater full of ice. Landing on it is tricky!',
-  'Land right on the ice, in a crater where the Sun never shines. Great for science, but very, very cold.',
-  'A big flat plain, like where the Apollo astronauts landed. Easy and cheap, but there is no ice and the nights are very long.']},
+  {l:'SUNNY HILLTOP AT THE POLE',d:'A sunny hilltop near the South Pole, right next to a dark crater full of ice. Landing on it is tricky!',
+   out:'You land on the hilltop! The Sun is low in the sky, and the crater next to you is pitch black.',hit:'Oops! The hilltop is narrow and the lander bumps a big rock. A tank and a leg need fixing.',saved:'The lander bumps a big rock, but your spare parts fix it.',
+   fact:'Near the Moon’s South Pole, some hilltops get sunshine almost all the time, while the craters next to them are always dark. That is why real space agencies want to go there!'},
+  {l:'DARK CRATER FLOOR',d:'Land right on the ice, in a crater where the Sun never shines. Great for science, but very, very cold.',
+   out:'You land in total darkness on frozen ground. Brrr! Everything needs heaters.',fact:'Some craters at the Moon’s poles are colder than −230 °C. That is one of the coldest places we know of!'},
+  {l:'BIG FLAT PLAIN',d:'A big flat plain, like where the Apollo astronauts landed. Easy and cheap, but there is no ice and the nights are very long.',
+   out:'A smooth landing on a big flat plain, with Earth shining in the sky above you.',fact:'All the Apollo astronauts landed near the middle of the Moon, on the side that faces Earth. Nights there last about two weeks!'}]},
  POWER:{text:'The lander’s batteries only last three days. Your base needs power!',c:[
-  S=>S.f.site==='floor'?'No sunshine reaches the crater, so put solar panels up on the sunny edge and run a long cable down.':'Big solar panels that turn to follow the Sun.',
-  'A small nuclear power plant. It works day and night, but it costs a lot and some people are nervous about it. Later, it makes big machines cheaper!',
-  'Cheap and quick, and they even make water. But the power is weak, and you have to keep buying new fuel from Earth.']},
+  {l:'SOLAR PANELS',d:S=>S.f.site==='floor'?'No sunshine reaches the crater, so put solar panels up on the sunny edge and run a long cable down.':'Big solar panels that turn to follow the Sun.',
+   out:S=>S.f.site==='floor'?'Robots run a long cable up the crater wall to the solar panels on the sunny edge. Power flows down into the dark!':S.f.site==='rim'?'On the hilltop, the panels catch sunshine almost all the time.':'Lots of power in the daytime. But the two-week night could be a problem…',
+   fact:'At the poles the Sun stays low, near the ground. So engineers are building solar panels that stand up tall and turn to face it, like sunflowers.'},
+  {l:'SMALL NUCLEAR POWER PLANT',d:'It works day and night, but it costs a lot and some people are nervous about it. Later, it makes big machines cheaper!',
+   out:'The power plant hums away, day and night.',fact:'NASA is building small nuclear power plants for the Moon. One could power about 30 homes.'},
+  {d:'Cheap and quick, and they even make water. But the power is weak, and you have to keep buying new fuel from Earth.',
+   out:'It works, but power is tight, and you need fuel deliveries from Earth.',fact:'The Apollo spaceships made their electricity with fuel cells. The astronauts even drank the water they made!'}]},
  WATER:{text:'Astronauts need lots of water, and sending it from Earth costs a fortune.',c:[
-  S=>S.f.site==='mare'?'There is no ice here. You can cook a tiny bit of water out of the dirt.':'Dig up Moon ice and melt it into water.',
-  'Water arrives next week, with no risk. But you will pay for another delivery every phase.',
-  'Clean and reuse every drop, even sweat! Build a greenhouse later and the two work together.']},
+  {l:S=>S.f.site==='mare'?'COOK WATER OUT OF THE DIRT':'DIG UP MOON ICE',d:S=>S.f.site==='mare'?'There is no ice here. You can cook a tiny bit of water out of the dirt.':'Dig up Moon ice and melt it into water.',
+   out:S=>S.f.site==='mare'?'After weeks of cooking dirt, you have a few bottles of water. Not enough to live on!':'The first melted Moon ice flows into the tanks. The crew cheer with a glass of Moon water!',
+   hit:'A drill gets stuck in the freezing cold. Fixing it costs money and takes weeks.',saved:'A drill gets stuck in the cold, but your spare parts fix it.',
+   fact:S=>S.f.site==='mare'?'Normal Moon dirt has only a tiny bit of water hidden in it. You would need a huge pile of dirt to fill one bottle.':'In 2009, NASA crashed a probe into a dark crater on purpose. The dust that flew up had water ice in it!'},
+  {l:'GET WATER FROM EARTH',d:'Water arrives next week, with no risk. But you will pay for another delivery every phase.',
+   out:'The tanks are full! But every refill means another rocket from Earth.',fact:'Water is heavy, and every bottle sent to the Moon needs a big rocket. That is why making water on the Moon is so useful.'},
+  {d:'Clean and reuse every drop, even sweat! Build a greenhouse later and the two work together.',
+   out:'Yesterday’s drinking water becomes tomorrow’s drinking water. The crew try not to think about it!',fact:'The International Space Station recycles almost all of its water, even sweat and pee! It gets cleaned until it is safe to drink.'}]},
  AIR:{text:'The oxygen tanks are running low. Astronauts need oxygen to breathe, and rockets need it too.',c:[
-  S=>S.f.water==='ice'?'Zap your Moon ice with electricity to make air to breathe and fuel for rockets.':'Zap water with electricity to make air. But you have no ice, so there is not much water to spare.',
-  S=>'Melt Moon dirt to pull the oxygen out of it. It needs lots of power.'+(S.f.power==='nuclear'?' Your reactor makes it cheaper!':''),
-  'Easy and safe. But you pay for a delivery every phase.']},
- SHELTER:{text:'The crew are still living in the lander. They need a real home that keeps out the Sun’s dangerous rays.',c:[
-  'Cover the home with a big pile of Moon dirt. Cheap and safe, but slow.',
-  'A home you blow up like a bouncy castle, ready in two days! But it gets cold, and it will not block a solar storm.',
-  S=>S.f.site==='mare'?'Move into a cave made by old lava, with a thick rock roof. Nobody has ever been inside one!':'Bake Moon dirt into bricks and build a strong wall. Every building after this costs less!']},
+  {d:S=>S.f.water==='ice'?'Zap your Moon ice with electricity to make air to breathe and fuel for rockets.':'Zap water with electricity to make air. But you have no ice, so there is not much water to spare.',
+   out:S=>S.f.water==='ice'?'Your Moon ice becomes air to breathe, plus fuel for rockets!':'It works, but you have very little water to spare.',
+   fact:'Water is made of hydrogen and oxygen. Split it apart and you get oxygen to breathe and fuel for rockets.'},
+  {l:'OXYGEN FROM MOON DIRT',d:S=>'Melt Moon dirt to pull the oxygen out of it. It needs lots of power.'+(S.f.power==='nuclear'?' Your power plant makes it cheaper!':''),
+   out:S=>S.f.power==='weak'?'The machine keeps tripping the power. It barely works.':'Grey dirt goes in, oxygen comes out, and shiny metal is left behind!',
+   hit:'The furnace cracks the first time it runs. A new part has to come from Earth.',saved:'The furnace cracks, but your spare parts fix it in a day.',
+   fact:'Almost half of Moon dirt is oxygen! It is locked inside the rocks, and you need lots of heat to get it out.'},
+  {d:'Easy and safe. But you pay for a delivery every phase.',out:'Fresh oxygen tanks arrive on the next rocket.',fact:'Each astronaut breathes almost 1 kilogram of oxygen every day.'}]},
+ SHELTER:{text:'The crew are still living in the lander. They need a real home that keeps out dangerous rays from space.',c:[
+  {l:'BURY YOUR HOME',d:'Cover the home with a big pile of Moon dirt. Cheap and safe, but slow.',
+   out:'After weeks of digging, your home is hidden under a big pile of Moon dirt.',fact:'A layer of Moon dirt about as tall as a grown-up blocks most of the dangerous rays from space. And it is free!'},
+  {l:'BLOW-UP HOME',d:'A home you blow up like a bouncy castle, ready in two days! But it gets cold, and it will not block a solar storm.',
+   out:'In two days the crew have lots of room to stretch out!',fact:'Blow-up space homes are real! One called BEAM has been attached to the Space Station since 2016.'},
+  {l:S=>S.f.site==='mare'?'MOVE INTO A LAVA CAVE':'BUILD WITH MOON BRICKS',d:S=>S.f.site==='mare'?'Move into a cave made by old lava, with a thick rock roof. Nobody has ever been inside one!':'Bake Moon dirt into bricks and build a strong wall. Every building after this costs less!',
+   out:S=>S.f.site==='mare'?'The crew set up home under a roof of solid rock.':'The first building made on the Moon, from the Moon!',
+   hurt:n=>'Some rocks fall in the cave and '+n+' gets hurt. '+n+' rests for a few days and feels better soon.',
+   fact:S=>S.f.site==='mare'?'Scientists have found holes on the Moon that lead into caves, made long ago by flowing lava.':'If you heat Moon dirt until it is super hot, it sticks together into bricks as strong as concrete.'}]},
  FOOD:{text:'The space meals are running low, and everyone is bored of them.',c:[
-  S=>'Grow real plants under special lamps.'+(S.f.water==='recycle'?' With your water recycler, nothing goes to waste!':''),
-  'Lots more space food. Safe, but boring, and you pay for deliveries every phase.',
-  'A few trays of quick salad plants to go with the space food.']},
+  {d:S=>'Grow real plants under special lamps.'+(S.f.water==='recycle'?' With your water recycler, nothing goes to waste!':''),
+   out:S=>S.f.power==='weak'?'The plants grow slowly with only a little light, but they grow!':'Six weeks later, the crew eat the first salad ever grown on another world!',
+   hit:'The first plants droop under the wrong kind of light. You have to start again.',saved:'The first plants droop, but you plant your spare seeds straight away.',
+   fact:'Astronauts have grown lettuce, radishes and even chilli peppers in space! Plants also turn the air we breathe out back into oxygen.'},
+  {l:'MORE SPACE FOOD',d:'Lots more space food. Safe, but boring, and you pay for deliveries every phase.',
+   out:'Boxes and boxes of space dinners arrive. Nobody cheers.',fact:'Space food is dried or sealed in pouches, so it lasts for years without a fridge.'},
+  {d:'A few trays of quick salad plants to go with the space food.',out:'Fresh salad twice a week. The crew are much happier!',fact:'The garden on the Space Station is about the size of a suitcase. Astronauts say looking after plants makes them happy.'}]},
  INDUSTRY:{text:'Spare parts take months to come from Earth. Can you make things out of Moon dirt?',c:[
-  'Bake bricks and build a landing pad, so rockets don’t blast dust everywhere.',
-  'Melt Moon dirt to get metal, then make your own solar panels. It needs lots of power.',
-  'Keep buying parts from Earth. No risk, but you pay every phase.']},
+  {d:'Bake bricks and build a landing pad, so rockets don’t blast dust everywhere.',
+   out:'The next rocket lands on a smooth brick pad, without blasting dust everywhere.',fact:'NASA is working on robots that could build landing pads and roads on the Moon by melting or 3D-printing the dirt.'},
+  {d:'Melt Moon dirt to get metal, then make your own solar panels. It needs lots of power.',
+   out:S=>S.f.power==='weak'?'The metal maker needs more power than you have. It only runs for an hour a day.':'The first solar panel made from Moon dirt clicks into place!',
+   fact:'A company has already made working solar cells from pretend Moon dirt made in a lab.'},
+  {d:'Keep buying parts from Earth. No risk, but you pay every phase.',
+   out:'The parts are perfect. But your base still can’t make a single screw by itself.',fact:'A rocket can fly to the Moon in a few days, but building and launching one takes months or even years.'}]},
  FUTURE:{text:'Your base works! What should it become?',c:[
-  S=>S.f.fuel?'Sell rocket fuel to spaceships passing by.':'Sell rocket fuel. But you don’t make any fuel yourself, so there is not much to sell.',
-  'Dig up a rare gas called helium-3 and sell it on Earth.',
-  'Telescopes, drills and labs. No money, but lots of discoveries!']},
+  {l:'A ROCKET FUEL STATION',d:S=>S.f.fuel?'Sell rocket fuel to spaceships passing by.':'Sell rocket fuel. But you don’t make any fuel yourself, so there is not much to sell.',
+   out:S=>S.f.fuel?'Your first customer lands with empty tanks and leaves with full ones!':'You don’t make any rocket fuel yourself, so there is hardly anything to sell.',
+   fact:'It is much easier to blast off from the Moon than from Earth. So rocket fuel made on the Moon could help ships fly to Mars!'},
+  {d:'Dig up a rare gas called helium-3 and sell it on Earth.',
+   out:S=>S.f.power==='weak'?'The digger needs more power than you have. It only collects a tiny bit.':'The first capsule of helium-3 lands on Earth, ready for super-cold science labs!',
+   hit:'The digger breaks down in the first month. Most of the helium-3 never gets sent.',saved:'The digger breaks down, but your spare parts keep it going.',
+   fact:'Helium-3 is super rare. You would need to dig through a mountain of Moon dirt to collect just a little.'},
+  {l:'A SCIENCE BASE',d:'Telescopes, drills and labs. No money, but lots of discoveries!',
+   out:'Your telescopes and labs start answering questions people have wondered about for hundreds of years!',
+   fact:'The Moon has no wind or rain, so its craters are like a history book of our solar system. And its far side is perfectly quiet for radio telescopes.'}]},
+ dust:{text:'Dust from the landing has covered your power machines. You are only getting two-thirds of the power!',
+  fact:'Moon dust is sharp and sticky. It wore holes in the Apollo spacesuits! In 2025, NASA tested a gadget on the Moon that shakes dust off with electricity.',c:[
+  {d:'A long walk outside with soft brushes.',out:'Three dusty hours later, the power is back!',hurt:n=>n+' rips a glove on something sharp and gets a cut. '+n+' rests for a few days and feels better soon.'},
+  {d:'A little robot with brushes that keeps everything clean.',out:'The little robot becomes the hardest worker on the base!'},
+  {d:'Turn the heaters down and wait.',out:'The base gets by on less power. It is chilly!'}]},
+ stuck:{text:'The rover is stuck in soft dirt on a hill, with a week of supplies on board!',
+  fact:'Moon dirt can be soft and deep, like sand at the beach. NASA designed a rover that could wiggle its wheels to “swim” out!',c:[
+  {d:'Two astronauts with shovels.',out:'Three tiring days later, the rover rolls free!'},
+  {l:'PULL IT OUT WITH A CABLE',d:'Use a cable from the lander to pull it out.',out:(S,o)=>o.use?'Your spare parts make a perfect anchor. The rover is out in an hour!':'It works, but the cable bends one of the lander’s legs. That needs fixing.',hit:'The cable snaps and the rover tips over! Half its cargo is lost.'},
+  {d:'Take what you can carry and leave the rover behind.',out:'The rover stays where it is. Maybe one day it will be in a museum!'}]},
+ blast:{title:'A rocket is coming!',text:'A cargo rocket lands tomorrow. Its engine will blast dust and rocks at everything you have built!',
+  fact:'There is no air on the Moon to slow things down, so dust blasted by a rocket flies super fast, faster than a bullet!',c:[
+  {d:'Safe, but you will have to drive all the boxes back.',out:'The base is safe. The crew spend a long day carrying boxes.'},
+  {l:'BUILD A DIRT WALL',d:'Five days of digging, but the wall protects every landing from now on.',out:'The wall blocks the blast. It will protect you every time a rocket lands!'},
+  {d:'It saves time. Fingers crossed!',out:'The dust settles. Lucky you, nothing was hit!',hit:'Flying rocks break a radiator and crack a tank. Fixing them costs a lot.'}]},
+ storm:{text:'WARNING! The Sun just shot out a huge burst of dangerous rays. They will hit the Moon in an hour, and two astronauts are outside!',
+  fact:'In 1972, between two Apollo missions, the Sun had a giant storm. Luckily, no astronauts were on the Moon at the time!',c:[
+  {d:'Stop work and hide inside.',out:(S,o)=>o.use==='shelter'?'The crew build the storm shelter and wait safely behind its water walls.':o.use==='med'?'The thin walls don’t block enough rays and someone feels sick. Your medicine helps them get better.':S.f.shield?'Your shielded home keeps everyone safe while the storm passes.':'The crew wait inside for two days.',
+   hurt:n=>'The thin walls don’t block enough rays, and '+n+' feels sick. '+n+' rests for a few days and feels better soon.'},
+  {d:'The experiment is very important. It only needs forty more minutes!',out:'The experiment is finished, and the samples are safe!',hurt:n=>'The storm comes early and '+n+' feels sick. '+n+' rests for a few days and feels better soon.'},
+  {l:'FLY UP INTO SPACE',d:'Fly everyone up into space, away from the storm. It costs a lot.',out:'The crew wait out the storm in their spaceship, then land again. Safe!'}]},
+ leak:{text:'A tiny space rock, as small as a grain of rice, made a hole in an oxygen tank. Air is leaking out!',
+  fact:'The Moon has no air to burn up space rocks, so lots of little ones hit it every day.',c:[
+  {d:'Go outside with a repair kit.',out:(S,o)=>o.use?'With your spare parts, the patch works first time!':'A patch made from a lunchbox and glue just about holds!',hit:'The patch bursts! Lots more air leaks out, and people on Earth get worried.'},
+  {l:'CLOSE OFF THE TANK',d:'Close the valves and let the air in that tank go.',out:'The leak stops, but a week of air floats away into space.'},
+  {d:'Breathe carefully until a new tank arrives.',out:'The new tank arrives after five days of careful breathing.'}]},
+ ill:{title:'Toothache!',text:S=>{ const m=pickCrew('ill',true); return (m?m.name:'One astronaut')+' has a really bad toothache and a fever. The nearest dentist is 384,000 km away!'; },
+  fact:'On the Moon, help is at least three days away. So astronauts learn how to treat each other, with doctors on Earth helping by video.',c:[
+  {d:'Your doctor fixes it with what you have.',out:(S,o)=>o.use?'With your medical supplies, the doctor fixes it in an afternoon!':'It is not fun, but the toothache goes away.',hurt:n=>'The toothache gets worse. '+n+' rests for a few days until the medicine works.'},
+  {l:'SEND THEM TO A DENTIST ON EARTH',d:'Fly the patient home. They come back on the next rocket.',hurt:n=>n+' flies to Earth to see a dentist and comes back on the next rocket, smiling!'},
+  {d:'A crewmate follows a dentist’s instructions over video.',out:'Step by step, with help from Earth, the crew fix it themselves!',saved:'It gets worse, but your medical supplies make it better.',hurt:n=>'The video help is not enough. '+n+' rests for a few days until the medicine works.'}]},
+ quake:{title:'Moonquake!',text:'The ground shakes for ten whole minutes! When it stops, you hear a hiss: air is leaking from your home.',
+  fact:'Moonquakes can last more than ten minutes, because the dry Moon keeps wobbling, a bit like a bell after you ring it.',c:[
+  {d:'Fix the leak right away.',out:(S,o)=>o.use?'A new seal from the spare parts box, and the hissing stops!':'With no spare seal, the crew make one from a toolbox. It takes time and air.'},
+  {l:'HIDE IN THE LANDER',d:'Hide in the lander while robots fix it.',out:'Five squished days in the lander, then back home!'},
+  {d:'It is only a small leak… probably.',out:'The small leak isn’t so small! Lots of air escapes before it gets fixed.'}]},
+ tv:{text:'A TV channel wants to show your base live, and thousands of schools have sent questions for the crew!',
+  fact:'About 600 million people watched the first Moon landing live on TV in 1969!',c:[
+  {d:'A live TV show from the Moon. The TV channel pays you!',out:'Half a billion people watch your crew bounce around on the Moon!'},
+  {d:'Spend four days on video calls with classrooms all over the world.',out:'A kid asks if the Moon smells. (Apollo astronauts said it smells like burnt fireworks!)'},
+  {d:'The crew have experiments to do.',out:'The science gets done, but people on Earth get a bit bored of you.'}]},
+ night:{title:'The long, dark night',text:S=>S.f.site==='mare'?'The Sun is setting. It won’t rise again for 14 days, and it is getting super cold!':S.f.site==='floor'?'The power cable to your base breaks, and in the dark crater the heaters are using up your supplies!':'The Sun goes behind a mountain. Even on your hilltop, it will be dark for a few days.',
+  fact:'In 2023, India landed a rover on the Moon. It worked great for two weeks, but it never woke up after the long, cold night.',c:[
+  {l:'WAIT FOR THE SUN',d:'Turn off everything except air and heat, and wait.',out:S=>S.f.power==='nuclear'?'Your nuclear power plant doesn’t care about the dark. Life goes on as normal!':S.cargo.batt>0?'Your extra batteries keep the base going. It is cold, but everyone is OK.':'It is a long, cold wait. The crew sleep in their spacesuits to stay warm.',
+   hurt:n=>'It gets very cold and '+n+' catches a bad cold. '+n+' rests for a few days and feels better soon.'},
+  {l:'WAIT IN THE SPACESHIP',d:'Wait in the warm spaceship until the Sun comes back.',out:'The base goes quiet while the crew watch it from space. Everyone comes back safe!'},
+  {l:S=>S.f.power==='nuclear'?'SCIENCE IN THE DARK':'RUSH A POWER PLANT FROM EARTH',d:S=>S.f.power==='nuclear'?'Use the quiet, dark night to study the stars.':'An emergency delivery that fixes the problem for good.',
+   out:(S,o)=>o.science>0?'With power to spare, the crew spend the night doing amazing science!':'The power plant lands just in time. The lights stay on!',hit:'Working outside in the dark, an astronaut trips and falls. They are OK, but work stops for a few days.'}]},
 };
+// surprises
+const KE={
+ jam:{title:'Dust in the gears',out:(S,o)=>o.use?'Dust jammed the rover’s wheel. Your spare parts fix it by lunchtime!':'Dust jammed the rover’s wheel. With no spare parts, a new one has to come from Earth.',fact:'Moon dust is sharp, like tiny bits of broken glass, because there is no wind or water to make it smooth.'},
+ delay:{title:'The delivery is late',out:(S,o)=>o.use?'Bad weather on Earth delays your rocket. With the backup radio, you find a faster way and only lose two days.':'Bad weather on Earth delays your rocket by six days. The crew have to share their food carefully.',fact:'Rockets can’t launch in storms or strong winds, so launches often get delayed.'},
+ cut:{title:'The money meeting',out:(S,o)=>o.budget>0?'Leaders on Earth talk about your mission’s money. Lots of people love your base, so you get a little more!':o.budget>-30?'Leaders on Earth talk about your mission’s money. Not enough people are cheering for you, so they give you less.':'Leaders on Earth ask why your mission keeps having problems. They give you a lot less money.',fact:'Space missions are paid for with everyone’s taxes, so leaders decide every year how much money they get.'},
+ blackout:{title:'Lost contact',out:(S,o)=>o.use?'The satellite that talks to Earth breaks. Your backup radio gets you talking again in minutes!':'The satellite that talks to Earth breaks. For four days nobody can talk to Earth, and work stops.',fact:'At the Moon’s South Pole, Earth is low in the sky and often hidden behind hills, so bases will need satellites to pass on messages.'},
+ eclipse:{title:'Earth blocks the Sun',out:(S,o)=>o.science>0?'Earth moves in front of the Sun and it goes dark for hours. Your power plant keeps everyone warm while they enjoy the view!':o.supplies<0?'Earth moves in front of the Sun and it goes dark for hours. It gets freezing, and the heaters use up supplies.':'Earth moves in front of the Sun and it goes dark for hours. Your extra batteries keep the heaters on.',fact:'When we see a lunar eclipse from Earth, someone on the Moon would see Earth covering up the Sun!'},
+ blight:{title:'The plants are sick',out:(S,o)=>o.use?'Mould spreads through your plants. You clear it out and plant your spare seeds.':'Mould spreads through your plants and they all die. Back to space food!',fact:'On the Space Station, mould once attacked some flowers. Astronauts saved them by cutting off the mould and turning up the fans.'},
+ sample:{title:'A lucky find',out:S=>crewHere('geo')?'Your geologist finds stripes in the ice, like the rings in a tree! They could tell a story billions of years long.':'A drill pulls up ice with stripes in it. It is a big discovery, even if nobody is sure what it means yet!',fact:'Ice in Moon craters built up over billions of years. Studying it could tell us where Earth’s water came from.'},
+ fans:{title:'Named by the public',out:'People all over the world vote on a name for your rover. The winner is “Dusty McDustface”! Your fans go wild.',fact:'Space agencies often ask the public to name spacecraft. Two Mars rovers, Curiosity and Perseverance, were named by school kids!'},
+ strike:{title:'Space rock strike',out:(S,o)=>o.use?'A speck of space rock, faster than a bullet, cracks a solar panel. You swap in spare parts the same day.':'A speck of space rock, faster than a bullet, cracks a solar panel. Power drops until a new one arrives.',fact:'Tiny space rocks hit the Moon super fast. Even one the size of a grain of sand can crack glass.'},
+};
+// science cards (the kids version of the tech files): [name, explanation]
+const KTECH={
+ psr:['Sunny hills and dark craters','The Moon is barely tilted, so at the poles the Sun always stays low, near the ground. Tall hills catch sunlight almost all the time, but deep craters stay dark forever. They are so cold that ice has stayed frozen there for billions of years.'],
+ apollo:['The middle of the Moon','All six Apollo missions landed near the middle of the Moon. It is easy to land there, and the Sun climbs high. But one Moon day lasts almost a month: two weeks of light, then two weeks of dark.'],
+ vsat:['Standing solar panels','At the poles the Sun stays low, so the panels sit on top of a tall pole, about as high as a three-storey house. They turn slowly to follow the Sun as it goes around the sky.'],
+ fsp:['Nuclear power plant','Inside, tiny atoms split apart and make heat. A machine turns the heat into electricity, and big panels let the extra heat escape into space. It works in sunshine and in darkness.'],
+ fuelcell:['Fuel cells','Fuel cells mix two gases, hydrogen and oxygen, to make electricity. The only thing left over is clean water! But when the gas runs out, the power stops.'],
+ icemining:['Mining Moon ice','A rover digs up icy dirt from a dark crater. Heating it turns the ice into steam. The steam touches something cold and freezes into clean ice, leaving the dirt behind.'],
+ solarwind:['Water from dirt','For billions of years, the Sun has blown tiny bits of gas into the Moon’s dirt. Heating the dirt lets some of that gas out again, and a little of it can become water.'],
+ eclss:['Water recycling','Astronauts clean their pee, sweat and even the water in their breath. Machines boil it, filter it and clean it until it is safe to drink. Nothing is wasted!'],
+ electrolysis:['Splitting water','Water is made of hydrogen and oxygen stuck together. Electricity can pull them apart. Oxygen is for breathing, and the two gases together make rocket fuel.'],
+ mre:['Oxygen from melted rock','Moon dirt is melted until it is hotter than lava, and electricity is passed through it. Oxygen bubbles out, and metals like iron are left behind.'],
+ ilmenite:['Oxygen from a special rock','Some dark Moon rocks have oxygen inside them. Hot hydrogen gas pulls the oxygen out and makes water. Then the water is split to get oxygen for breathing.'],
+ o2tanks:['Oxygen tanks','Oxygen comes from Earth in strong tanks. When we breathe out, we make a gas called carbon dioxide, and special filters clean it out of the air.'],
+ shield:['A blanket of dirt','Space is full of dangerous rays. On Earth, the air protects us, but the Moon has no air. A thick blanket of Moon dirt on top of the home blocks most of the rays.'],
+ inflatable:['Blow-up homes','These homes are made of many layers of super-strong fabric. They fold up small for the rocket ride, then puff up with air like a balloon. But their walls are thin.'],
+ lavatube:['Lava caves','Long ago, rivers of hot lava flowed on the Moon. Some left empty tunnels underground. A cave like that would protect a base from space rays and space rocks.'],
+ sinter:['Moon bricks','If you heat Moon dirt until it is nearly melting, the tiny grains stick together into hard bricks. You don’t even need water or cement!'],
+ greenhouse:['Moon greenhouse','Plants breathe in the air we breathe out, and give us oxygen and food. On the Moon they would grow underground, with special lamps instead of sunshine.'],
+ spacefood:['Space food','Space food is dried or sealed in pouches, so it lasts for years without a fridge. Astronauts add water or warm it up. After a while, it gets pretty boring!'],
+ pad:['Landing pads','When a rocket lands, its engine blasts dust and rocks everywhere. A hard landing pad, or a wall of dirt, keeps the flying rocks away from the base.'],
+ depot:['Rocket fuel station','Water from Moon ice can be turned into rocket fuel. Blasting off from the Moon is much easier than from Earth, so the Moon could be a gas station for spaceships.'],
+ he3:['Helium-3','Helium-3 is a very rare gas that the Sun has blown into Moon dirt. A digger scoops up lots of dirt, heats it and catches the gas. Scientists use it to make things super cold.'],
+ science:['Science on the Moon','The Moon has no wind or rain, so its craters keep a record of billions of years. The far side of the Moon is also super quiet, perfect for listening to space with radio telescopes.'],
+ stormtech:['Solar storms','Sometimes the Sun shoots out a burst of dangerous rays. Water is great at blocking them, so storm shelters often have walls filled with water.'],
+ nighttech:['The long Moon night','In many places on the Moon, night lasts two weeks and it gets about −170 °C, much colder than anywhere on Earth. Machines need batteries, heaters or a nuclear power plant to survive.'],
+ dusttech:['Moon dust','Moon dust is sharp, like tiny bits of glass, and it sticks to everything. A special dust shield uses electricity to make the dust hop off.'],
+ quaketech:['Moonquakes','The Moon is slowly shrinking as it cools down, and that cracks the ground. Because the Moon is so dry, it keeps shaking for a long time, like a ringing bell.'],
+ whipple:['Space rock shields','A thin extra wall stands a little way out from the main wall. When a tiny space rock hits it, the rock breaks into dust that can’t get through.'],
+ earth:['Earth from the Moon','From the Moon, Earth hangs in the same spot in the sky and doesn’t rise or set. It looks about four times bigger than the Moon looks from Earth!'],
+ sun:['The Sun from the Moon','There is no air on the Moon, so the sky is black even in the daytime, and shadows are very sharp. Near the poles the Sun always stays close to the ground.'],
+ regolith:['Moon dirt','Moon dirt is rock that space rocks have smashed into tiny bits over billions of years. It is sharp and sticky, and astronauts said it smells like burnt fireworks.'],
+};
+// bonus round questions for kids, tied to the science cards the player found
+const KQUIZ={
+ psr:{q:'Why are some craters at the Moon’s poles always dark?',a:['The Sun always stays low, so it never shines into them','They are covered by clouds','The Moon doesn’t spin']},
+ apollo:{q:'How long does a night last in the middle of the Moon?',a:['About two weeks','About one hour','About one year']},
+ vsat:{q:'Why do solar panels at the Moon’s poles stand up tall?',a:['Because the Sun stays low in the sky','To keep birds away','To look pretty']},
+ fsp:{q:'What is great about a nuclear power plant on the Moon?',a:['It works day and night','It is very cheap','It makes food']},
+ fuelcell:{q:'What do fuel cells make as well as electricity?',a:['Clean water','Ice cream','Moon dust']},
+ icemining:{q:'Where is ice found on the Moon?',a:['In dark craters at the poles','On sunny mountain tops','In big lakes']},
+ eclss:{q:'What do astronauts recycle into drinking water?',a:['Even their sweat and pee','Only rain','Moon rocks']},
+ electrolysis:{q:'Splitting water gives you oxygen and which other gas?',a:['Hydrogen','Helium','Carbon dioxide']},
+ mre:{q:'What is almost half of Moon dirt made of?',a:['Oxygen, locked inside the rocks','Gold','Chocolate']},
+ shield:{q:'What is a cheap way to protect a Moon home from space rays?',a:['Cover it with Moon dirt','Paint it white','Add more windows']},
+ inflatable:{q:'How does a blow-up space home get big?',a:['It fills with air like a balloon','It grows like a plant','Robots stretch it']},
+ sinter:{q:'How do you make bricks from Moon dirt?',a:['Heat it until the grains stick together','Mix it with milk','Freeze it']},
+ greenhouse:{q:'Which of these have astronauts grown in space?',a:['Lettuce','Bananas','Pizza']},
+ stormtech:{q:'What is great at blocking the rays from a solar storm?',a:['Water','Glass','Paper']},
+ nighttech:{q:'Why is the long Moon night hard for machines?',a:['It gets super cold and there is no sunshine','It rains a lot','It is too noisy']},
+ dusttech:{q:'Why is Moon dust bad for machines?',a:['It is sharp, like tiny bits of glass','It is sweet like sugar','It is wet']},
+ quaketech:{q:'Why do moonquakes last so long?',a:['The dry Moon keeps shaking, like a ringing bell','The Moon is hollow','Volcanoes keep erupting']},
+ pad:{q:'Why build a landing pad on the Moon?',a:['So rockets don’t blast dust and rocks everywhere','So the Moon looks tidy','To play football']},
+ depot:{q:'Why could rocket fuel from the Moon be useful?',a:['Blasting off from the Moon is much easier than from Earth','Moon fuel smells nicer','Earth has no fuel']},
+};
+const KQUIZ_GENERAL=[
+ {q:'How far away is the Moon?',a:['About 384,000 km','About 3 km','About 100 km']},
+ {q:'What does “living off the land” mean on the Moon?',a:['Using Moon ice, dirt and sunshine','Growing food outside on the ground','Buying everything from Earth']},
+ {q:'Why is it hard to send things to the Moon?',a:['Rockets cost a lot of money','The Moon moves too fast','There are no roads']},
+];
+// screens and labels
+const KUI={
+ bg:{director:'You are the boss of the space agency. You get the most money to spend.',engineer:'You are great at building things. Machines cost you less to build.',scientist:'You love discoveries. You get less money, but science gives you more points.'},
+ modes:['Everyone who plays today gets the same surprises. Compare scores with your friends!','New surprises every time you play.'],
+ crewHint:'Give your four astronauts names! Each one has a special skill.',
+ bonus:{pilot:'Flying up into space costs less.',geo:'Science discoveries are worth more.',doc:'Keeps the crew safer when things go wrong.',eng:'Machines cost less to build.'},
+ cargoHint:'Extra things help when something goes wrong. But they cost money and make the lander heavy.',
+ cargoWarn:'Your lander can only carry 10 tonnes, which is about half of everything here. Money you spend on cargo is money you can’t spend on your base. Choose carefully!',
+ cargo:{parts:'Fixes things that break, like a stuck rover or a leak. It also makes breakdowns less likely.',rations:'More air, water and food. Nice to have, but heavy!',batt:'Keeps the power on when it gets dark.',shelter:'A safe room that protects the crew from a solar storm.',med:'Helps a hurt or sick astronaut get better.',radio:'Helps if you lose contact with Earth or a delivery is late.',seeds:'Spare seeds, in case your first plants don’t grow.'},
+ stats:{BUDGET:'MONEY',INDEPENDENCE:'MOON-MADE',SUPPORT:'FANS'},
+ chips:[['RESUPPLY $10M EACH PHASE','DELIVERY: $10M EVERY PHASE'],['INCOME EACH PHASE','MONEY EVERY PHASE'],['INDEPENDENCE','MOON-MADE'],[' SUPPORT',' FANS'],['% RISK','% CHANCE OF TROUBLE'],['CUT BY ','SAFER THANKS TO '],['RISK REMOVED BY ','NO RISK THANKS TO '],['SYNERGY: ','COMBO! '],['REACTOR POWER: -30% COST','YOUR POWER PLANT MAKES IT 30% CHEAPER'],['MOON BRICKS: -20% COST','MOON BRICKS MAKE IT 20% CHEAPER'],['CLOSED LOOP WITH YOUR RECYCLER: -3% SUPPLY USE EACH PHASE','WORKS WITH YOUR WATER RECYCLER, SO YOU USE LESS SUPPLIES'],['NO COST','FREE!']],
+ badges:['All four astronauts made it to the end.','You never needed regular deliveries from Earth.','Your base made 80% of what it needs.','You got your water from Moon ice.','Your batteries got you through the long night.','You packed 4 tonnes or less.','Your fans meter reached 80%.','You finished 20 days early.','You got all three bonus questions right.','You finished as the Lead Scientist.'],
+ score:['Astronauts on the Moon','Supplies left','Moon-made','Science','Fans','Money left',null,'Bonus questions','Help from Earth'],
+ nasa:{LANDING:'Real astronauts plan to land near the South Pole, close to sunny hills and icy craters.',POWER:'NASA is building both standing solar panels and small nuclear power plants for the Moon.',WATER:'The first crews will bring water with them. Later, the plan is to recycle almost all of it and use Moon ice.',AIR:'The first crews will bring oxygen tanks. Scientists are testing ways to make oxygen from ice and Moon dirt.',SHELTER:'First, astronauts will live in their lander. Later they will get a real home, maybe covered in Moon dirt. Nobody has explored a lava cave yet!',FOOD:'The first crews will eat space food. An experiment will test how plants grow on the Moon.',INDUSTRY:'NASA is paying for research into building landing pads and roads from Moon dirt.',FUTURE:'The real Moon missions are mostly about science, and practising for a trip to Mars one day.'},
+ site:{rim:'It stands on a sunny hilltop near the Moon’s South Pole.',floor:'It stands in a crater where the Sun never shines.',mare:'It stands on a big flat plain in the middle of the Moon.'},
+};
+function swapText(el,on,kid){ if(!el) return; if(el.dataset.orig===undefined) el.dataset.orig=el.textContent; el.textContent= on? kid : el.dataset.orig; }
+const kidsOn=()=> S? !!S.kids : !!setup.kids;
+const kv=(v,o)=> typeof v==='function'? v(S,o||{}) : v;
+function kidEntry(it){ return S&&S.kids? (it.type==='event'? KE[it.id] : KC[it.id]) : null; }
+function kidChoice(it,i){ const e=kidEntry(it); return e&&e.c? e.c[i] : null; }
+function kw(t){ if(!kidsOn()) return t; for(const [a,b] of KUI.chips) t=t.split(a).join(b); return t; }
+function ktitle(it){ const e=kidEntry(it); return e&&e.title? e.title : it.title; }
+function clabel(it,c,i){ const k=kidChoice(it,i); return k&&k.l? kv(k.l) : val(c.label); }
+function bonusOf(job){ const d=CREWDEF.find(c=>c.job===job); return kidsOn()? KUI.bonus[job] : (d?d.bonus:''); }
+function kfirst(t){ const m=String(t).match(/^.*?[.!?](\s|$)/); return m? m[0].trim() : t; }
 const CORE_ORDER=['LANDING','POWER','WATER','AIR','SHELTER','FOOD','INDUSTRY','FUTURE'];
 
 const SITS={
@@ -1316,6 +1502,7 @@ function notebook(){ try{ const a=JSON.parse(localStorage.getItem(NKEY)||'[]'); 
 function unlockTech(ids){ try{ const a=notebook(); let ch=false; for(const id of ids) if(TECH[id]&&!a.includes(id)){ a.push(id); ch=true; } if(ch) localStorage.setItem(NKEY,JSON.stringify(a)); }catch(e){} updateNbBtn(); }
 function updateNbBtn(){ const b=$('go-notebook'); if(b) b.textContent='LAB NOTEBOOK '+notebook().length+'/'+TECH_IDS.length; }
 function techHtml(id){ const t=TECH[id]; if(!t) return '';
+  if(kidsOn()&&KTECH[id]) return '<div class="tech"><small>SCIENCE CARD</small><h3>'+esc(KTECH[id][0])+'</h3><p>'+esc(KTECH[id][1])+'</p></div>';
   let h='<div class="tech"><small>TECH FILE</small><h3>'+esc(t.name)+'</h3><div class="tk">THE REAL THING</div><p>'+esc(t.real)+'</p><div class="tk">HOW IT WORKS</div><p>'+esc(t.how)+'</p>';
   if(t.uses) h+='<div class="tk">WHAT WE CAN DO WITH IT</div><ul class="uses">'+t.uses.map(u=>'<li><b>'+esc(u[0])+'.</b> '+esc(u[1])+'</li>').join('')+'</ul>';
   if(t.rx) h+='<div class="tk">REACTION</div><p class="rx">'+esc(t.rx)+'</p>';
@@ -1392,7 +1579,7 @@ function chipsFor(o,actual){
   if(o.support) a.push([(o.support>0?'+':'')+o.support+' SUPPORT',o.support>0?'good':'bad']);
   if(!actual){ const sup=o.support+(o.science>0?Math.round(o.science/5):0); const d=Math.round(Math.max(0,o.science)*0.2+sup*0.4); if(Math.abs(d)>=2) a.push([(d>0?'+':'-')+'$'+Math.abs(d)+'M INCOME EACH PHASE',d>0?'good':'bad']); }
   for(const s of o.syn||[]) a.push(['SYNERGY: '+s,'sci']);
-  if(o.days) a.push(['+'+o.days+' DAYS','warn']);
+  if(o.days) a.push(['+'+o.days+(o.days===1?' DAY':' DAYS'),'warn']);
   if(o.crewLoss) a.push(['-'+o.crewLoss+' CREW','bad']);
   if(o.imports) a.push(['RESUPPLY $10M EACH PHASE','bad']);
   if(o.use) a.push(['USES '+CARGO_BY[o.use].name.toUpperCase(),'ice']);
@@ -1400,7 +1587,7 @@ function chipsFor(o,actual){
   if(!actual&&o.risk&&o.risk.by.length) a.push(['CUT BY '+o.risk.by.join(' AND '),'good']);
   if(!actual&&o.safeBy&&o.safeBy.length) a.push(['RISK REMOVED BY '+o.safeBy.join(' AND '),'good']);
   if(!a.length) a.push(['NO COST','good']);
-  return a.map(([t,k])=>'<span class="chip c-'+k+'">'+esc(t)+'</span>').join('');
+  return a.map(([t,k])=>'<span class="chip c-'+k+'">'+esc(kw(t))+'</span>').join('');
 }
 // apply an outcome object; returns {out, o}
 function applyOutcome(o,item){
@@ -1443,23 +1630,24 @@ function show(id){ for(const s of document.querySelectorAll('.screen')) s.classL
 function buildSetup(){
   const host=$('roles'); host.innerHTML='';
   BACKGROUNDS.forEach(r=>{ const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed','false');
-    b.innerHTML='<h3>'+r.name+'</h3><p>'+r.desc+'</p><div class="tags">'+r.tags.map(([t,k])=>'<span class="t-'+k+'">'+t+'</span>').join('')+'</div>';
+    b.setAttribute('aria-pressed',String(setup.bg===r)); b.innerHTML='<h3>'+r.name+'</h3><p>'+(setup.kids?KUI.bg[r.id]:r.desc)+'</p><div class="tags">'+r.tags.map(([t,k])=>'<span class="t-'+k+'">'+t+'</span>').join('')+'</div>';
     b.addEventListener('click',()=>{ sfx('pick'); setup.bg=r; for(const x of host.children) x.setAttribute('aria-pressed',String(x===b)); checkSetup(); }); host.appendChild(b); });
   const mh=$('modes'); mh.innerHTML='';
-  [[true,'DAILY MISSION','Everyone in the world gets the same surprises today. The fairest way to compete.'],[false,'FREE PLAY','A fresh mix of situations and surprises every time.']].forEach(([d,t,p])=>{
+  [[true,'DAILY MISSION',setup.kids?KUI.modes[0]:'Everyone in the world gets the same surprises today. The fairest way to compete.'],[false,'FREE PLAY',setup.kids?KUI.modes[1]:'A fresh mix of situations and surprises every time.']].forEach(([d,t,p])=>{
     const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.daily===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
     b.addEventListener('click',()=>{ sfx('pick'); setup.daily=d; for(const x of mh.children) x.setAttribute('aria-pressed',String(x===b)); }); mh.appendChild(b); });
   const ah=$('ages'); ah.innerHTML='';
   [[true,'KIDS (8 TO 12)','Simpler words, a bigger budget and smaller risks. Nobody gets sent home: hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help.'],[false,'TEENS AND ADULTS','The full challenge. Astronauts can be sent home, and the mission ends if the money or supplies run out.']].forEach(([d,t,p])=>{
     const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.kids===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
-    b.addEventListener('click',()=>{ sfx('pick'); setup.kids=d; try{ localStorage.setItem('lunar-trail-kids',d?'1':'0'); }catch(e){} for(const x of ah.children) x.setAttribute('aria-pressed',String(x===b)); $('levels-wrap').hidden=d; }); ah.appendChild(b); });
+    b.addEventListener('click',()=>{ sfx('pick'); setup.kids=d; try{ localStorage.setItem('lunar-trail-kids',d?'1':'0'); }catch(e){} buildSetup(); }); ah.appendChild(b); });
   $('levels-wrap').hidden=setup.kids;
   const lh=$('levels'); lh.innerHTML='';
   [[false,'EXPLORER','The story and the key facts. Tech files are one tap away if you get curious.'],[true,'ENGINEER','Real machines, chemical reactions and yields shown as you play, and a tougher bonus round.']].forEach(([d,t,p])=>{
     const b=document.createElement('button'); b.className='card'; b.type='button'; b.setAttribute('aria-pressed',String(setup.deep===d)); b.innerHTML='<h3>'+t+'</h3><p style="margin:0">'+p+'</p>';
     b.addEventListener('click',()=>{ sfx('pick'); setup.deep=d; try{ localStorage.setItem('lunar-trail-deep',d?'1':'0'); }catch(e){} for(const x of lh.children) x.setAttribute('aria-pressed',String(x===b)); }); lh.appendChild(b); });
+  swapText(document.querySelector('#scr-crew .hint'),setup.kids,KUI.crewHint);
   const cg=$('crewgrid'); cg.innerHTML='';
-  CREWDEF.forEach((c,i)=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML='<label for="cn'+i+'" style="color:'+c.col+'">'+c.title.toUpperCase()+'</label><input class="in" id="cn'+i+'" maxlength="14" autocomplete="off"><p>'+c.bonus+'</p>';
+  CREWDEF.forEach((c,i)=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML='<label for="cn'+i+'" style="color:'+c.col+'">'+c.title.toUpperCase()+'</label><input class="in" id="cn'+i+'" maxlength="14" autocomplete="off"><p>'+(setup.kids?KUI.bonus[c.job]:c.bonus)+'</p>';
     cg.appendChild(d); const inp=d.querySelector('input'); inp.value=setup.names[i]; inp.addEventListener('input',()=>{ setup.names[i]=inp.value.trim(); }); });
 }
 function checkSetup(){ const i=$('in-init').value.toUpperCase().replace(/[^A-Z0-9]/g,''); $('in-init').value=i; $('go-crew').disabled=!(i.length>=1&&setup.bg); }
@@ -1467,9 +1655,10 @@ const CRATE_COL={parts:'#9aa3b0',rations:'#6ec6ff',batt:'#f5c542',shelter:'#4ade
 function buildCargo(){
   for(const c of CARGO) if(setup.cargo[c.k]===undefined) setup.cargo[c.k]=0;
   $('cg-start').textContent='$'+startBudget()+'M';
+  swapText(document.querySelector('#scr-cargo .hint'),setup.kids,KUI.cargoHint); swapText(document.querySelector('#scr-cargo .warn p'),setup.kids,KUI.cargoWarn);
   const depot=$('depot'), bay=$('bay'), note=$('pack-note'); depot.innerHTML='';
   const say=(m,bad)=>{ note.textContent=m; note.style.color= bad?'var(--bad)':'var(--muted)'; if(bad){ const L=$('lander'); L.classList.remove('shake'); void L.offsetWidth; L.classList.add('shake'); sfx('bad'); } };
-  const why=c=>{ const mass=cargoMass(setup.cargo), cost=cargoCost(setup.cargo); if(setup.cargo[c.k]>=c.max) return 'You already have as much '+c.name.toLowerCase()+' as could ever be useful.'; if(mass+c.mass>MASS_MAX) return 'Too heavy: the lander can only carry '+MASS_MAX+' tonnes.'; if(startBudget()-cost-c.cost<150) return 'You need to keep at least $150M for the mission itself.'; return ''; };
+  const why=c=>{ const mass=cargoMass(setup.cargo), cost=cargoCost(setup.cargo); if(setup.cargo[c.k]>=c.max) return setup.kids? 'You already have enough '+c.name.toLowerCase()+'!' : 'You already have as much '+c.name.toLowerCase()+' as could ever be useful.'; if(mass+c.mass>MASS_MAX) return 'Too heavy: the lander can only carry '+MASS_MAX+' tonnes.'; if(startBudget()-cost-c.cost<150) return 'You need to keep at least $150M for the mission itself.'; return ''; };
   const add=k=>{ const c=CARGO_BY[k], w=why(c); if(w){ say(w,true); return; } setup.cargo[k]++; sfx('pick'); say(c.name+' loaded.'); refresh(); };
   const remove=k=>{ if(setup.cargo[k]>0){ setup.cargo[k]--; sfx('click'); say(CARGO_BY[k].name+' taken out.'); refresh(); } };
   const overBay=e=>{ const rc=$('l-body').getBoundingClientRect(); return e.clientX>=rc.left-20&&e.clientX<=rc.right+20&&e.clientY>=rc.top-20&&e.clientY<=rc.bottom+30; };
@@ -1481,7 +1670,7 @@ function buildCargo(){
     $('l-legs').innerHTML='<path d="M44 '+(4+sink)+' L14 62 M196 '+(4+sink)+' L226 62 M70 '+(6+sink)+' L52 62 M170 '+(6+sink)+' L188 62" fill="none" stroke="#9197a0" stroke-width="5"/><path d="M2 62h26M212 62h26M42 62h20M178 62h20" stroke="#c8ccd2" stroke-width="6"/><path d="M0 68h240" stroke="#3d4b6b" stroke-width="3"/>'; };
   for(const c of CARGO){ const row=document.createElement('div'); row.className='drow'; row.id='dp-'+c.k;
     row.innerHTML='<button type="button" class="crate'+(c.mass>1?' wide':'')+'" style="background:'+CRATE_COL[c.k]+'" aria-label="Load '+c.name+'">'+icon(c.icon)+'</button><div class="dinfo"><h3 class="px"></h3><p></p></div><div class="dmeta px"><span>$'+c.cost+'M</span><span>'+c.mass+' t</span><span class="left"></span></div>';
-    row.querySelector('h3').textContent=c.name; row.querySelector('p').textContent=c.desc; depot.appendChild(row);
+    row.querySelector('h3').textContent=c.name; row.querySelector('p').textContent=setup.kids?KUI.cargo[c.k]:c.desc; depot.appendChild(row);
     const tile=row.querySelector('.crate');
     row.addEventListener('click',e=>{ if(e.target.closest('.crate')) return; add(c.k); });
     tile.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); add(c.k); } });
@@ -1497,16 +1686,16 @@ function renderStats(prev){
   const inc=income();
   const defs=[['budget','s-budget','coin','BUDGET','$'+S.budget+'M'+(inc?'<span class="lg"> '+(inc>0?'+':'-')+'$'+Math.abs(inc)+'/PH</span>':'')],['crew','s-crew','crew','CREW',crewCount()+'<span class="lg"> / 4</span>'],['supplies','s-sup','box','SUPPLIES',S.supplies+'%'],['indep','s-ind','loop','INDEPENDENCE',S.indep+'%'],['science','s-sci','flask','SCIENCE',String(S.science)],['support','s-supp','heart','SUPPORT',S.support+'%'],['day','s-day','clock','DAY',S.day+'<span class="lg"> / '+DEADLINE+'</span>']];
   const cur={budget:S.budget,crew:crewCount(),supplies:S.supplies,indep:S.indep,science:S.science,support:S.support,day:S.day};
-  $('stats').innerHTML=defs.map(([k,c,ic,l,v])=>'<div class="stat '+c+(prev&&prev[k]!==cur[k]?' flash':'')+'">'+icon(ic)+'<div><small>'+l+'</small><b>'+v+'</b></div></div>').join('');
+  $('stats').innerHTML=defs.map(([k,c,ic,l,v])=>'<div class="stat '+c+(prev&&prev[k]!==cur[k]?' flash':'')+'">'+icon(ic)+'<div><small>'+(S.kids&&KUI.stats[l]||l)+'</small><b>'+v+'</b></div></div>').join('');
   return cur;
 }
 function renderSide(){
   const ci=Math.min(coreIndex(),CORE_ORDER.length-1);
   $('timeline').innerHTML=CORE_ORDER.map((k,i)=>'<li class="'+(i<ci?'done':i===ci&&!S.over?'now':'')+'"><span class="ico">'+icon(CORE[k].icon)+'</span><span>'+k+'<small>'+(i<ci?'DONE':i===ci?'NOW':'PENDING')+'</small></span></li>').join('');
   const cl=$('crewlist'); cl.innerHTML='';
-  for(const m of S.crew){ const li=document.createElement('li'); if(!m.here) li.className='gone'; li.innerHTML='<span class="dot" style="background:'+m.col+'"></span><span><b></b><small></small></span>'; li.querySelector('b').textContent=m.name; li.querySelector('small').textContent=m.title+(m.here?'':', back on Earth'); if(m.here){ const d=CREWDEF.find(c=>c.job===m.job); const bn=document.createElement('span'); bn.className='cbonus'; bn.textContent=d?d.bonus:''; li.lastChild.appendChild(bn); } cl.appendChild(li); }
+  for(const m of S.crew){ const li=document.createElement('li'); if(!m.here) li.className='gone'; li.innerHTML='<span class="dot" style="background:'+m.col+'"></span><span><b></b><small></small></span>'; li.querySelector('b').textContent=m.name; li.querySelector('small').textContent=m.title+(m.here?'':', back on Earth'); if(m.here){ const d=CREWDEF.find(c=>c.job===m.job); const bn=document.createElement('span'); bn.className='cbonus'; bn.textContent=bonusOf(m.job); li.lastChild.appendChild(bn); } cl.appendChild(li); }
   const cb=$('crewbar'); if(cb){ cb.innerHTML=''; for(const m of S.crew){ const d=CREWDEF.find(c=>c.job===m.job); const el=document.createElement('button'); el.type='button'; el.className='cchip'+(m.here?'':' gone');
-      el.title=m.name+', '+m.title.toLowerCase()+(m.here? '. '+(d?d.bonus:'') : ', back on Earth.'); el.setAttribute('aria-label',el.title); el.innerHTML='<i style="background:'+m.col+'"></i><b></b>'; el.querySelector('i').textContent=m.name.charAt(0).toUpperCase(); el.querySelector('b').textContent=m.name; cb.appendChild(el); } }
+      el.title=m.name+', '+m.title.toLowerCase()+(m.here? '. '+bonusOf(m.job) : ', back on Earth.'); el.setAttribute('aria-label',el.title); el.innerHTML='<i style="background:'+m.col+'"></i><b></b>'; el.querySelector('i').textContent=m.name.charAt(0).toUpperCase(); el.querySelector('b').textContent=m.name; cb.appendChild(el); } }
   const gb=$('cargobar'); if(gb){ gb.innerHTML=''; for(const c of CARGO){ if(!S.cargo0[c.k]||c.k==='rations') continue; const el=document.createElement('button'); el.type='button'; el.className='gchip'+(S.cargo[c.k]?'':' gone'); el.title=c.name+': '+S.cargo[c.k]+' left'; el.setAttribute('aria-label',el.title); el.style.setProperty('--gc',CRATE_COL[c.k]); el.innerHTML=icon(c.icon)+'<b>'+S.cargo[c.k]+'</b>'; gb.appendChild(el); } }
   const cg=$('cargolist'); cg.innerHTML=''; let any=false;
   for(const c of CARGO){ if(!S.cargo0[c.k]||c.k==='rations') continue; any=true; const li=document.createElement('li'); li.innerHTML='<span>'+c.name+'</span><b>'+S.cargo[c.k]+' LEFT</b>'; cg.appendChild(li); }
@@ -1524,13 +1713,13 @@ function renderGame(prev){
   if(mode==='choose'){
     const it=current(); S.nightNow=!!it.night; S.stormNow= it.id==='storm'; S.sitNow= it.type==='sit'? it.id : null; if(it.id==='quake') addFx('quake'); if(it.id==='leak') addFx('meteor',{fx:0.55});
     if(it.type==='event'){ resolve(it,null); return; }
-    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(it.type==='sit'?' event':'')+'"><span class="ico">'+icon(it.icon)+'</span><div><small>'+esc(it.key)+'</small><h1>'+esc(it.title)+'</h1></div></div><p class="sit-text">'+esc(S.kids&&it.type==='core'&&KID[it.id]?KID[it.id].text:it.text(S))+'</p></div><div class="dk-r"><p class="your">&gt; YOUR DECISION</p><div class="choices" id="choices"></div><button class="btn confirm" id="confirm" disabled>CONFIRM DECISION</button></div>';
+    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(it.type==='sit'?' event':'')+'"><span class="ico">'+icon(it.icon)+'</span><div><small>'+esc(it.key)+'</small><h1>'+esc(ktitle(it))+'</h1></div></div><p class="sit-text">'+esc(kidEntry(it)&&kidEntry(it).text? kv(kidEntry(it).text) : it.text(S))+'</p></div><div class="dk-r"><p class="your">&gt; YOUR DECISION</p><div class="choices" id="choices"></div><button class="btn confirm" id="confirm" disabled>CONFIRM DECISION</button></div>';
     const ch=$('choices');
     const pickChoice=i=>{ sel=i; sfx('pick'); ch.querySelectorAll('.choice').forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i))); $('confirm').disabled=false; setGhost(i); };
-    chooser= it.type==='core'? {key: it.id==='LANDING'?'site':PHASE_KEY[it.id], flags: it.choices.map(c=>preview(c.calc).flags||{}), labels: it.choices.map(c=>val(c.label)), pick: pickChoice} : null;
+    chooser= it.type==='core'? {key: it.id==='LANDING'?'site':PHASE_KEY[it.id], flags: it.choices.map(c=>preview(c.calc).flags||{}), labels: it.choices.map((c,i)=>clabel(it,c,i)), pick: pickChoice} : null;
     S.mapMode= it.type==='core'&&it.id==='LANDING'; GHOST=null; setGhost(sel);
     it.choices.forEach((c,i)=>{ const o=preview(c.calc); const tech=(val(c.tech)||[]).filter(x=>TECH[x]); const w=document.createElement('div'); w.className='cwrap'; const b=document.createElement('button'); b.className='choice'; b.type='button'; b.setAttribute('aria-pressed',String(i===sel));
-      b.innerHTML='<b>'+esc(val(c.label))+'</b><span class="d">'+esc(val(S.kids&&it.type==='core'&&KID[it.id]?KID[it.id].c[i]:c.desc))+'</span>'+(deep()&&tech.length?'<span class="spec">'+esc(TECH[tech[0]].line)+'</span>':'')+'<span class="chips">'+chipsFor(o,false)+'</span>';
+      const kc=kidChoice(it,i); b.innerHTML='<b>'+esc(clabel(it,c,i))+'</b><span class="d">'+esc(kc&&kc.d? kv(kc.d) : val(c.desc))+'</span>'+(deep()&&tech.length?'<span class="spec">'+esc(TECH[tech[0]].line)+'</span>':'')+'<span class="chips">'+chipsFor(o,false)+'</span>';
       b.addEventListener('click',()=>pickChoice(i));
       b.addEventListener('pointerenter',()=>setGhost(i)); b.addEventListener('focus',()=>setGhost(i));
       b.addEventListener('pointerleave',()=>setGhost(sel)); b.addEventListener('blur',()=>setGhost(sel)); w.appendChild(b);
@@ -1542,7 +1731,7 @@ function renderGame(prev){
     if(S.mapMode) sceneFocus(0.5); else if(chooser&&SLOT[chooser.key]) sceneFocus(SLOT[chooser.key][0]);
   } else {
     const r=last; const endNow=S.over||S.qi>=S.queue.length;
-    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>MISSION FACT</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"'+(deep()?' open':'')+'><summary>TECH FILE: '+esc(TECH[id].name.toUpperCase())+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
+    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>'+(S.kids?'COOL FACT':'MISSION FACT')+'</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"'+(deep()?' open':'')+'><summary>'+(S.kids?'SCIENCE CARD: '+esc(KTECH[id][0].toUpperCase()):'TECH FILE: '+esc(TECH[id].name.toUpperCase()))+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
     $('next').addEventListener('click',()=>{ sfx('click'); S.nightNow=false; S.stormNow=false; S.sitNow=null; if(S.over){ finish(); } else if(S.qi>=S.queue.length){ startQuiz(); } else { const go=()=>{ mode='choose'; sel=-1; renderGame(); window.scrollTo(0,0); }; if(last.type==='core') phaseComplete(last.key,go); else go(); } });
     $('next').focus({preventScroll:true});
     if(r.type==='core') sceneFocus(r.key==='LANDING'? 0.16 : (SLOT[PHASE_KEY[r.key]]||[0.3])[0]);
@@ -1554,7 +1743,9 @@ function resolve(it,choice){
   const tech=((choice&&val(choice.tech))||it.tech||[]).filter(x=>TECH[x]); for(const id of tech) if(!S.tech.includes(id)) S.tech.push(id); unlockTech(tech);
   const o=preview(choice? choice.calc : it.run); const res=applyOutcome(o,it);
   if(it.type==='core'&&tech.length) S.builtTech[it.id==='LANDING'?'lander':PHASE_KEY[it.id]]=tech;
-  const label= choice? val(choice.label) : it.title.toUpperCase();
+  const ci= choice? it.choices.indexOf(choice) : -1; const label= choice? clabel(it,choice,ci) : ktitle(it).toUpperCase();
+  const ke=kidEntry(it), kc= ke? (choice? (ke.c||[])[ci] : ke) : null;
+  if(kc){ const t= res.hurt? (kc.hurt? kc.hurt(res.hurt.name) : null) : o.usedGuard? kv(kc.saved,o) : o.hit? kv(kc.hit,o) : kv(kc.out,o); if(t) res.out=t; }
   { const sev=(res.lost?200:0)+(o.hit?60:0)+Math.max(0,-o.supplies)*4+Math.max(0,-o.budget)*0.6+o.days*3+Math.max(0,-o.support)*3;
     const gain=Math.max(0,o.science)*3+Math.max(0,o.support)*3+Math.max(0,o.budget)*0.6+Math.max(0,o.supplies)*2+o.indep*3;
     const k=(it.type==='event'?'SURPRISE':(it.key||it.id));
@@ -1563,16 +1754,19 @@ function resolve(it,choice){
   let upkeep='';
   if(it.type==='core'){
     S.day+=25; const cold=(S.f.site==='floor'?1:0)+(S.f.home==='inflatable'?1:0), loop=S.f.loop?3:0; const drain=Math.max(1,Math.max(3,11-Math.floor(S.indep/10))+cold-loop), fee=S.imports*10; S.supplies-=drain; S.budget-=fee;
-    upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'')+(loop?' Your greenhouse and water recycler work as a closed loop and saved '+loop+'%.':'');
     const g=grants(), fu=funding(); S.budget+=g+fu;
-    if(g) upkeep+=' Your science earned $'+g+'M in research grants.';
-    if(fu>0) upkeep+=' Public support brought in $'+fu+'M of funding.'; else if(fu<0) upkeep+=' With public support below 50%, you lost $'+(-fu)+'M of funding.';
+    if(S.kids){ upkeep='Your crew used up '+drain+'% of the supplies this phase.'+(fee?' Deliveries from Earth cost $'+fee+'M.':'')+(cold?' It is so cold that the heaters needed extra.':'')+(loop?' Your greenhouse and water recycler work together, so you used '+loop+'% less!':'');
+      if(g) upkeep+=' Scientists on Earth paid you $'+g+'M for your discoveries!';
+      if(fu>0) upkeep+=' Your fans sent $'+fu+'M!'; else if(fu<0) upkeep+=' Not enough people are cheering for you, so you lost $'+(-fu)+'M.'; }
+    else { upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'')+(loop?' Your greenhouse and water recycler work as a closed loop and saved '+loop+'%.':'');
+      if(g) upkeep+=' Your science earned $'+g+'M in research grants.';
+      if(fu>0) upkeep+=' Public support brought in $'+fu+'M of funding.'; else if(fu<0) upkeep+=' With public support below 50%, you lost $'+(-fu)+'M of funding.'; }
     const flagKey=CORE[it.id].flag; S.picks[it.id]={label:label.charAt(0)+label.slice(1).toLowerCase(),v:S.f[flagKey]};
   } else { S.day+= it.type==='sit'? 8 : 0; }
-  if(o.delayCost) upkeep=(upkeep?upkeep+' ':'')+'The delay used another '+o.delayCost+'% of supplies.';
+  if(o.delayCost) upkeep=(upkeep?upkeep+' ':'')+(S.kids?'Waiting around used up another '+o.delayCost+'% of supplies.':'The delay used another '+o.delayCost+'% of supplies.');
   S.supplies=Math.max(0,Math.min(100,S.supplies));
   S.journal.push([it.key||it.id, label.charAt(0)+label.slice(1).toLowerCase()+'.'+(res.lost?' '+res.lost.name+' went home.':'')+(res.hurt?' '+res.hurt.name+' was hurt but got better.':'')]);
-  const fact=o.fact|| (o.factKey&&it.fact? it.fact[o.factKey] : (typeof it.fact==='string'? it.fact : ''));
+  const fact=(kc&&kv(kc.fact,o))||(ke&&kv(ke.fact,o))||o.fact|| (o.factKey&&it.fact? it.fact[o.factKey] : (typeof it.fact==='string'? it.fact : ''));
   if(fact) S.facts.push(fact);
   const help=rescue(); if(help) upkeep=(upkeep?upkeep+' ':'')+help;
   checkOver();
@@ -1653,12 +1847,12 @@ function riskReveal(o,label,then){
   const p=Math.round(o.risk.p*100), roll=Math.min(99,Math.floor(o.roll*100)), hit=o.roll<o.risk.p, saved=hit&&!!o.usedGuard;
   const host=$('sit');
   host.innerHTML='<div class="pc rk"><small>RISK CHECK</small><h1></h1><p class="rk-odds"></p><div class="rmeter"><div class="rdanger" style="width:'+p+'%"></div><div class="rneedle" id="rneedle"></div></div><div class="rlabels"><span>TROUBLE</span><span>SAFE</span></div><p class="rk-verdict" id="rk-verdict">&nbsp;</p><p class="rk-note" id="rk-note">&nbsp;</p><button class="peek" id="rk-skip" type="button">SKIP</button></div>';
-  host.querySelector('h1').textContent=label; host.querySelector('.rk-odds').textContent=p+'% chance of trouble'+(o.risk.by.length?', already lowered by '+o.risk.by.join(' and ').toLowerCase():'');
+  host.querySelector('h1').textContent=label; host.querySelector('.rk-odds').textContent=p+'% chance of trouble'+(o.risk.by.length?(S.kids?', already made safer by ':', already lowered by ')+o.risk.by.join(' and ').toLowerCase():'');
   const needle=$('rneedle'), t0=performance.now(); let phase=0, timer=null, ended=false;
   const place=x=>{ needle.style.left=Math.max(0,Math.min(100,x))+'%'; };
   const reveal=()=>{ if(phase) return; phase=1; place(roll+0.5);
-    const v=$('rk-verdict'); v.textContent= saved? 'SAVED BY YOUR '+CARGO_BY[o.usedGuard].name.toUpperCase() : hit? 'FAILURE' : 'SUCCESS'; v.className='rk-verdict '+(saved?'sv':hit?'ko':'ok');
-    $('rk-note').textContent='The marker landed on '+roll+'. Anything below '+p+' meant trouble.'; sfx(saved?'confirm':hit?'bad':'good'); setTimeout(end,hold); };
+    const v=$('rk-verdict'); v.textContent= saved? 'SAVED BY YOUR '+CARGO_BY[o.usedGuard].name.toUpperCase() : hit? (S.kids?'UH OH!':'FAILURE') : (S.kids?'PHEW, IT WORKED!':'SUCCESS'); v.className='rk-verdict '+(saved?'sv':hit?'ko':'ok');
+    $('rk-note').textContent= S.kids? 'The arrow stopped at '+roll+'. Anything below '+p+' means trouble.' : 'The marker landed on '+roll+'. Anything below '+p+' meant trouble.'; sfx(saved?'confirm':hit?'bad':'good'); setTimeout(end,hold); };
   const end=()=>{ if(ended) return; ended=true; clearInterval(timer); then(); };
   sfx('roll'); place(50);
   timer=setInterval(()=>{ if(phase) return; const u=Math.min(1,(performance.now()-t0)/spin); const k=(1-u)*(1-u); place(roll+0.5+k*55*Math.sin(u*17)); if(u>=1) reveal(); },40);
@@ -1692,6 +1886,8 @@ function fxFor(it,choice,o,res){
 let qz=null;
 function startQuiz(){
   const pool=QUIZ.filter(q=>S.facts.some(f=>f.includes(q.key))).map(q=>[rnd('q'+q.key),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  if(S.kids){ const kq=S.tech.filter(id=>KQUIZ[id]).map(id=>[rnd('kq'+id),KQUIZ[id]]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3); for(let i=0;kq.length<3;i++) kq.push(KQUIZ_GENERAL[i]);
+    qz={qs:kq,i:0,right:0}; $('quiz-hint').textContent='Three quick questions about your mission. Each right answer gives you 40 points!'; show('scr-quiz'); renderQuiz(); return; }
   let qs=[]; if(deep()){ qs=S.tech.filter(id=>TECH[id].quiz).map(id=>[rnd('tq'+id),TECH[id].quiz]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3); }
   for(const q of pool){ if(qs.length>=3) break; qs.push(q); } for(let i=0;qs.length<3;i++) qs.push(GENERAL_Q[i]);
   qz={qs,i:0,right:0}; $('quiz-hint').textContent= deep()? 'Three questions from the tech files you opened up. Each right answer adds 40 points.' : 'Three questions from your mission. Each right answer adds 40 points.'; show('scr-quiz'); renderQuiz();
@@ -1701,8 +1897,8 @@ function renderQuiz(){
   host.innerHTML='<div class="qz"><small>QUESTION '+(qz.i+1)+' OF 3</small><h3></h3><div class="choices" id="qopts"></div><p class="fb" id="qfb"></p><button class="btn confirm" id="qnext" hidden></button></div>';
   host.querySelector('h3').textContent=q.q; const box=$('qopts'); let done=false;
   opts.forEach(([_,t,ok])=>{ const b=document.createElement('button'); b.className='choice'; b.type='button'; const s=document.createElement('b'); s.style.fontFamily='"IBM Plex Sans",sans-serif'; s.style.fontWeight='500'; s.style.marginBottom='0'; s.textContent=t; b.appendChild(s);
-    b.addEventListener('click',()=>{ if(done) return; done=true; if(ok){ qz.right++; b.dataset.state='right'; $('qfb').textContent='CORRECT. +40 POINTS'; $('qfb').style.color='var(--good)'; sfx('good'); }
-      else { b.dataset.state='wrong'; for(const x of box.children) if(x.dataset.ok==='1') x.dataset.state='right'; $('qfb').textContent='NOT QUITE. THE ANSWER IS HIGHLIGHTED.'; $('qfb').style.color='var(--bad)'; sfx('bad'); }
+    b.addEventListener('click',()=>{ if(done) return; done=true; if(ok){ qz.right++; b.dataset.state='right'; $('qfb').textContent=S.kids?'YES! +40 POINTS':'CORRECT. +40 POINTS'; $('qfb').style.color='var(--good)'; sfx('good'); }
+      else { b.dataset.state='wrong'; for(const x of box.children) if(x.dataset.ok==='1') x.dataset.state='right'; $('qfb').textContent=S.kids?'NOT QUITE! THE RIGHT ANSWER IS SHOWN IN GREEN.':'NOT QUITE. THE ANSWER IS HIGHLIGHTED.'; $('qfb').style.color='var(--bad)'; sfx('bad'); }
       const n=$('qnext'); n.hidden=false; n.textContent= qz.i<2? 'NEXT QUESTION >' : 'SEE YOUR SCORE >'; n.focus({preventScroll:true}); });
     b.dataset.ok= ok?'1':'0'; box.appendChild(b); });
   $('qnext').addEventListener('click',()=>{ sfx('click'); if(qz.i<2){ qz.i++; renderQuiz(); } else { S.quiz=qz.right; finish(); } });
@@ -1736,15 +1932,16 @@ function finish(){
   $('e-title').textContent= sc.done?'MISSION COMPLETE':'MISSION ABORTED'; $('e-title').className= sc.done?'ok':'ko';
   let why= sc.done? 'Your base is up and running. '+(S.indep>=70?'It makes most of what it needs from the Moon itself.':S.indep>=40?'It still leans on Earth, but it is learning to live off the land.':'It depends on Earth for almost everything, which will be hard to keep paying for.') : S.over;
   if(sc.done&&sc.late) why+=' You missed the crew rotation window, which cost an extra flight.';
+  if(S.kids) why= sc.done? 'Your Moon base is up and running! '+(S.indep>=70?'It makes almost everything it needs from the Moon.':S.indep>=40?'It still needs some help from Earth, but it is learning to look after itself.':'It still needs Earth for almost everything.')+(sc.late?' You took a bit too long, so an extra rocket had to be sent.':'')+(S.rescues?' Earth had to help you '+(S.rescues>1?S.rescues+' times.':'once.'):'') : S.over;
   if(S.lostNames.length) why+=' '+S.lostNames.join(' and ')+(S.lostNames.length>1?' were':' was')+' sent home along the way.';
   $('e-why').textContent=why;
   $('e-score').textContent=sc.total.toLocaleString('en'); $('e-rank').textContent=rankOf(sc.total);
   const bd=$('e-bd'); bd.innerHTML='';
   const row=(a,b)=>{ const tr=document.createElement('tr'); const t1=document.createElement('td'), t2=document.createElement('td'); t1.textContent=a; t2.textContent=b; tr.appendChild(t1); tr.appendChild(t2); bd.appendChild(tr); };
-  for(const p of sc.parts) row(p[0]+' ('+p[1]+')',String(p[2]));
+  sc.parts.forEach((p,i)=>{ const lb= S.kids? (KUI.score[i]||(sc.late?'Days late':'Days early')) : p[0]; row(lb+' ('+p[1]+')',String(p[2])); });
   row(S.bgName+' multiplier','x'+S.mult); if(!sc.done) row('Mission not completed','x0.5'); row('TOTAL',sc.total.toLocaleString('en'));
   const done8=CORE_ORDER.filter(k=>S.picks[k]).length;
-  $('e-tiles').innerHTML=[['PHASES',done8+'/'+CORE_ORDER.length],['BUDGET','$'+S.budget+'M'],['CREW',crewCount()+'/4'],['SUPPLIES',S.supplies+'%'],['INDEPENDENCE',S.indep+'%'],['SUPPORT',S.support+'%'],['DAY',String(S.day)]].map(([a,b])=>'<div class="tile"><b>'+b+'</b><small>'+a+'</small></div>').join('');
+  $('e-tiles').innerHTML=[['PHASES',done8+'/'+CORE_ORDER.length],['BUDGET','$'+S.budget+'M'],['CREW',crewCount()+'/4'],['SUPPLIES',S.supplies+'%'],['INDEPENDENCE',S.indep+'%'],['SUPPORT',S.support+'%'],['DAY',String(S.day)]].map(([a,b])=>'<div class="tile"><b>'+b+'</b><small>'+(S.kids&&KUI.stats[a]||a)+'</small></div>').join('');
   const mh=$('e-moments'); mh.innerHTML='';
   const sect=(title,cls,list)=>{ if(!list.length) return; const h=document.createElement('h2'); h.textContent=title; h.className=cls; mh.appendChild(h); const ul=document.createElement('ul'); ul.className='moments';
     for(const m of list){ const li=document.createElement('li'); const b=document.createElement('b'); b.textContent=m.k; li.appendChild(b); li.appendChild(document.createTextNode(m.t)); ul.appendChild(li); } mh.appendChild(ul); };
@@ -1758,11 +1955,16 @@ function finish(){
     : S.indep<50? 'Your base still leans on Earth. Mining ice or making oxygen from dust early pays off in every later phase.'
     : crewCount()<4? 'You finished, but not everyone stayed. A full crew is worth 100 points each, more than most gambles pay.'
     : 'A strong mission. For a higher score, try the crater floor or the Lead Scientist’s tight budget.';
-  const bh=$('e-badges'); bh.innerHTML=''; for(const [t,d,ok] of badges(sc.done)){ const el=document.createElement('div'); el.className='bdg'+(ok?'':' off'); el.innerHTML='<b>'+t+'</b><span>'+d+'</span>'; bh.appendChild(el); }
+  if(S.kids) $('e-tip').textContent= S.rescues? 'Earth had to help you out. Next time, spend a little less at the start, and pick choices that earn money every phase, like science and talking to your fans.'
+    : sc.late? 'You were a bit slow. Try picking fewer things that take a long time to build.'
+    : S.indep<50? 'Try making your own water or air on the Moon instead of buying it from Earth. It saves money every phase!'
+    : 'Great job, commander! Next time, try the dark crater or the Lead Scientist for a bigger challenge.';
+  const bh=$('e-badges'); bh.innerHTML=''; badges(sc.done).forEach(([t,d,ok],i)=>{ if(S.kids) d=KUI.badges[i]; const el=document.createElement('div'); el.className='bdg'+(ok?'':' off'); el.innerHTML='<b>'+t+'</b><span>'+d+'</span>'; bh.appendChild(el); });
   const nh=$('e-nasa'); nh.innerHTML='';
   for(const k of CORE_ORDER){ const p=S.picks[k]; if(!p) continue; const n=NASA[k]; const ok=n.match.includes(p.v); const el=document.createElement('div'); el.className='nasa';
-    el.innerHTML='<div class="k">'+k+'</div><div class="v"><div class="mine"></div><b class="'+(ok?'y':'n')+'">'+(ok?'CLOSE TO CURRENT PLANS':'A DIFFERENT PATH')+'</b><p></p></div>'; el.querySelector('.mine').textContent='You chose: '+p.label; el.querySelector('p').textContent=n.line; nh.appendChild(el); }
-  $('e-nb').textContent='This mission opened '+S.tech.length+' tech files. Your lab notebook now holds '+notebook().length+' of '+TECH_IDS.length+'. Other choices unlock the rest.';
+    el.innerHTML='<div class="k">'+k+'</div><div class="v"><div class="mine"></div><b class="'+(ok?'y':'n')+'">'+(ok?(S.kids?'JUST LIKE THE REAL PLANS':'CLOSE TO CURRENT PLANS'):(S.kids?'YOUR OWN IDEA':'A DIFFERENT PATH'))+'</b><p></p></div>'; el.querySelector('.mine').textContent='You chose: '+p.label; el.querySelector('p').textContent=S.kids?KUI.nasa[k]:n.line; nh.appendChild(el); }
+  swapText(nh.previousElementSibling,S.kids,'Here is how your choices compare with what real space agencies are planning. Plans can change!');
+  $('e-nb').textContent= S.kids? 'You found '+S.tech.length+' science cards on this mission. Your lab notebook now has '+notebook().length+' of '+TECH_IDS.length+'. Play again to find the rest!' : 'This mission opened '+S.tech.length+' tech files. Your lab notebook now holds '+notebook().length+' of '+TECH_IDS.length+'. Other choices unlock the rest.';
   show('scr-end'); drawBase($('cv2'),performance.now()); sfx(sc.done?'win':'lose');
   let played=1; try{ played=(Number(localStorage.getItem('lunar-trail-played'))||0)+1; localStorage.setItem('lunar-trail-played',String(played)); }catch(e){}
   const better=localScores().filter(r=>Number(r.score)>sc.total).length;
@@ -2232,12 +2434,12 @@ setSound(soundOn);
   const place=(ux,uy,uw,uh,Z)=>{ const vw=view.clientWidth, vh=view.clientHeight, cw=cvm.offsetWidth, ch=cvm.offsetHeight, k=cw/(HITS.W||cw); const cx=(ux+uw/2)*k, cy=(uy+uh/2)*k;
     const fx= vw>760? (ZOOM&&ZOOM.side==='right'? 0.4 : 0.6) : 0.5; const tx=Math.max(vw-cw*Z,Math.min(0,vw*fx-cx*Z)), ty=Math.max(vh-ch*Z,Math.min(0,vh*(vw>760? 0.34 : 0.36)-cy*Z)); cvm.style.transition=''; cvm.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+Z+')'; };
   const SITE={rim:'It stands on a sunlit ridge near the Moon’s south pole.',floor:'It stands on the floor of a crater that never sees the Sun.',mare:'It stands on a lava plain near the Moon’s equator.'};
-  const describe=h=>{ if(h.kind==='crew'){ const d=CREWDEF.find(c=>c.job===h.m.job); return {t:h.m.name,p:h.m.title+', '+(DOING[h.pose]||'at work')+'. '+(d?d.bonus:''),tech:null}; }
-    if(h.kind==='build'){ const ids=S.builtTech[h.key]; return {t:TECH[ids[0]].name,p:TECH[ids[0]].line+'.',tech:ids}; }
-    if(h.kind==='lander'){ return {t:'Your lander',p:(SITE[S.f.site]||'')+' It carried the crew down from orbit, and it is their way home.',tech:S.builtTech.lander||['psr']}; }
-    if(h.kind==='crater'){ return {t:'Shadowed crater',p:'Sunlight never reaches the floor, so it stays below −200 °C and ice survives there.',tech:['psr']}; }
-    return {t:TECH[h.id].name,p:TECH[h.id].line+'.',tech:[h.id],unlock:true}; };
-  const showCard=d=>{ card.innerHTML='<b class="px"></b><p></p><div class="zc-btns">'+(d.tech?'<button type="button" class="btn small" id="zc-tech">TECH FILE</button>':'')+'<button type="button" class="btn ghost small" id="zc-close">BACK</button></div>';
+  const describe=h=>{ if(h.kind==='crew'){ const d=CREWDEF.find(c=>c.job===h.m.job); return {t:h.m.name,p:h.m.title+', '+(DOING[h.pose]||'at work')+'. '+bonusOf(h.m.job),tech:null}; }
+    if(h.kind==='build'){ const ids=S.builtTech[h.key]; return S.kids? {t:KTECH[ids[0]][0],p:kfirst(KTECH[ids[0]][1]),tech:ids} : {t:TECH[ids[0]].name,p:TECH[ids[0]].line+'.',tech:ids}; }
+    if(h.kind==='lander'){ return S.kids? {t:'Your lander',p:(KUI.site[S.f.site]||'')+' It brought the crew down from space, and it is their ride home.',tech:S.builtTech.lander||['psr']} : {t:'Your lander',p:(SITE[S.f.site]||'')+' It carried the crew down from orbit, and it is their way home.',tech:S.builtTech.lander||['psr']}; }
+    if(h.kind==='crater'){ return {t:S.kids?'Dark crater':'Shadowed crater',p:S.kids?'The Sun never shines down here, so it is super cold and ice stays frozen.':'Sunlight never reaches the floor, so it stays below −200 °C and ice survives there.',tech:['psr']}; }
+    return S&&S.kids? {t:KTECH[h.id][0],p:kfirst(KTECH[h.id][1]),tech:[h.id],unlock:true} : {t:TECH[h.id].name,p:TECH[h.id].line+'.',tech:[h.id],unlock:true}; };
+  const showCard=d=>{ card.innerHTML='<b class="px"></b><p></p><div class="zc-btns">'+(d.tech?'<button type="button" class="btn small" id="zc-tech">'+(kidsOn()?'SCIENCE CARD':'TECH FILE')+'</button>':'')+'<button type="button" class="btn ghost small" id="zc-close">BACK</button></div>';
     card.querySelector('b').textContent=d.t; card.querySelector('p').textContent=d.p; card.hidden=false;
     $('zc-close').addEventListener('click',e=>{ e.stopPropagation(); sfx('click'); zoomOut(); });
     if(d.tech) $('zc-tech').addEventListener('click',e=>{ e.stopPropagation(); sfx('click'); if(d.unlock) unlockTech(d.tech); openTech(d.tech); }); };
