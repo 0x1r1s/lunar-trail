@@ -15,6 +15,20 @@ Science and public support pay out every phase, so investing early in discovery 
 
 Scores are saved in your browser only. No personal data is collected.
 
+## Working on the game
+
+The game runs straight from these files, with no build step:
+
+- `index.html`: the page layout and styles.
+- `js/content.js`: phases, situations, surprises, cargo, crew and quiz. Most new content and fixes go here.
+- `js/tech.js`: the tech files. `js/kids.js`: the kids version of all the text.
+- `js/engine.js`: the rules, plus the balance knobs (launch window, penalties and so on).
+- `js/game.js`: screens, sound and pixel art.
+
+To check a change, run `npm test` (content, rules and balance checks, with no install needed) and `npm run test:browser` (plays full games in a browser, after `npm install`). Both also run on GitHub for every push.
+
+To see how a change affects balance, run `node tools/simulate.js`. It plays thousands of games and prints win rates, average scores and how often each choice is picked. Add `--kids` for the kids version, or `--best 400` to measure how often each option is really the best one.
+
 ## Accuracy
 
 The "Mission facts" and tech files are based on public sources such as NASA technical reports, but no subject expert has reviewed them. If you find a mistake, please [open an issue](https://github.com/0x1r1s/lunar-trail/issues).

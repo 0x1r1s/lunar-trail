@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rules-and-balance:
+    name: Content, rules and balance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Balance report
+        if: always()
+        run: |
+          { echo '```'; node tools/simulate.js --games 2000; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        # The report shows up on the workflow run page; it never fails the build.
+        continue-on-error: true
+
+  browser:
+    name: Play full games in a browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

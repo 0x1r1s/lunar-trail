@@ -1,0 +1,16 @@
+{
+  "name": "lunar-trail",
+  "private": true,
+  "description": "A short browser game about building the first base on the Moon.",
+  "scripts": {
+    "test": "node --test tests/content.test.js tests/engine.test.js tests/balance.test.js",
+    "test:browser": "node tests/browser.test.js",
+    "simulate": "node tools/simulate.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
