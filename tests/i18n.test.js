@@ -58,5 +58,8 @@ for(const code of Object.keys(I.LANGS).filter(c=>c!=='en')){
       else if(k===k.toUpperCase()&&/[A-Z]{2}/.test(k)&&t!==t.toUpperCase()) bad.push('not upper case: '+k+' -> '+t);
     }
     assert.deepEqual(bad.slice(0,20),[],bad.length+' problems (run node tools/i18n-keys.js --missing '+code+')');
+    // roles use the standard (masculine) form, never inclusive spellings like médico/a, ingénieur·e or Ingenieur:in
+    const incl=Object.values(d).filter(t=>/\p{L}\/(a|as|A|AS)\b|·|\p{L}:(in|innen|r|IN|INNEN|R)\b|Ärztin\/Arzt|Ärztin oder/u.test(t));
+    assert.deepEqual(incl.slice(0,10),[],'inclusive forms (see tools/i18n/glossary.md)');
   });
 }

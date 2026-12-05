@@ -10,6 +10,7 @@ pixel font: translate them in UPPER CASE and keep them about as short as the Eng
 | Addressing the player | tú | tu | du |
 | Kids text (ctx "kids") | very simple, warm, short sentences for ages 8 to 12 | same | same |
 | Adult text (ctx "game", "tech") | clear and plain, like a good science museum | same | same |
+| Roles and people of unknown gender | standard masculine form, no inclusive forms (no médico/a) | same (no ingénieur·e) | same (no Ingenieur:in, no Ärztin/Arzt) |
 
 Keep these as they are: Lunar Trail, NASA, Artemis, Apollo, the names of missions, probes, companies and projects
 (LCROSS, VIPER, BEAM, KRUSTY, Chandrayaan-3, Blue Origin, Blue Alchemist, Veggie, LEAF), "Dusty McDustface",
@@ -45,8 +46,8 @@ authors and journal names in sources. Keep money as `$` + number + `M` exactly a
 | mission fact / cool fact (kids) | dato de la misión / dato curioso | info mission / le savais-tu ? | Missionsfakt / Cooler Fakt |
 | bonus round | ronda extra | manche bonus | Bonusrunde |
 | daily mission / free play | misión del día / juego libre | mission du jour / partie libre | Tagesmission / Freies Spiel |
-| Agency Director / Chief Engineer / Lead Scientist | Director/a de la agencia / Ingeniero/a jefe / Científico/a principal | Directeur·rice de l'agence / Ingénieur·e en chef / Scientifique en chef | Agenturleitung / Chefingenieur:in / Leitende:r Wissenschaftler:in |
-| Pilot / Geologist / Doctor / Engineer | Piloto / Geólogo/a / Médico/a / Ingeniero/a | Pilote / Géologue / Médecin / Ingénieur·e | Pilot:in / Geolog:in / Ärztin/Arzt / Ingenieur:in |
+| Agency Director / Chief Engineer / Lead Scientist | Director de la agencia / Ingeniero jefe / Científico principal | Directeur de l'agence / Ingénieur en chef / Scientifique en chef | Agenturleitung / Chefingenieur / Leitender Wissenschaftler |
+| Pilot / Geologist / Doctor / Engineer | Piloto / Geólogo / Médico / Ingeniero | Pilote / Géologue / Médecin / Ingénieur | Pilot / Geologe / Arzt / Ingenieur |
 | Spare parts / Extra supplies / Extra batteries | Piezas de repuesto / Suministros extra / Baterías extra | Pièces de rechange / Réserves en plus / Batteries en plus | Ersatzteile / Extravorräte / Extrabatterien |
 | Storm shelter kit / Medical supplies / Backup radio / Seeds and grow kits | Refugio antitormentas / Material médico / Radio de reserva / Semillas y kits de cultivo | Kit d'abri anti-tempête / Matériel médical / Radio de secours / Graines et kits de culture | Sturmschutz-Set / Medizinisches Material / Ersatzfunkgerät / Saatgut und Anzuchtsets |
 | solar storm / lunar night / moonquake | tormenta solar / noche lunar / sismo lunar | tempête solaire / nuit lunaire / séisme lunaire | Sonnensturm / Mondnacht / Mondbeben |
