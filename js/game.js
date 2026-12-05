@@ -42,9 +42,9 @@ function sfx(n){ if(!soundOn) return; try{ if(!AC){ const A=window.AudioContext|
   else if(n==='phase'){ [392,494,587,784].forEach((f,i)=>tone(f,0.12,i*0.11)); for(let i=0;i<8;i++) tone(90+((i%2)*14),0.05,0.55+i*0.28,'triangle',0.03); }
   else if(n==='roll'){ for(let i=0;i<12;i++) tone(300+(i%2)*90,0.03,i*0.14,'square',0.035); }
   else if(n==='launch'){ for(let i=0;i<10;i++) tone(120+i*45,0.09,i*0.06,'sawtooth',0.04); } }catch(e){} }
-function setSound(on){ soundOn=on; try{ localStorage.setItem('lunar-trail-sound',on?'on':'off'); }catch(e){} for(const id of ['snd-title','snd-game']) $(id).textContent= on?'SOUND ON':'SOUND OFF'; }
+function setSound(on){ soundOn=on; try{ localStorage.setItem('lunar-trail-sound',on?'on':'off'); }catch(e){} const b=$('set-sound'); if(b){ b.textContent= on?'ON':'OFF'; b.setAttribute('aria-pressed',String(on)); } }
 
-function swapText(el,on,kid){ if(!el) return; if(el.dataset.orig===undefined) el.dataset.orig=el.textContent; el.textContent= on? kid : el.dataset.orig; }
+function swapText(el,on,kid){ if(!el) return; if(el.dataset.orig===undefined) el.dataset.orig=i18nEnglish(el); el.textContent= on? kid : el.dataset.orig; }
 const kidsOn=()=> S? !!S.kids : !!setup.kids;
 const kv=(v,o)=> typeof v==='function'? v(S,o||{}) : v;
 function kidEntry(it){ return S&&S.kids? (it.type==='event'? KE[it.id] : KC[it.id]) : null; }
@@ -74,6 +74,8 @@ function openNotebook(){ const have=notebook(); const m=$('tech-modal');
 // ---------- state
 let sel=-1, mode='choose', last=null, setup={bg:null,daily:true,deep:false,names:CREWDEF.map(c=>c.def),cargo:{},kids:false}; try{ setup.deep=localStorage.getItem('lunar-trail-deep')==='1'; setup.kids=localStorage.getItem('lunar-trail-kids')==='1'; }catch(e){}
 const deep=()=>setup.deep&&!(S&&S.kids);
+I18N.namesFn=()=> (S? S.crew.map(m=>m.name).concat([S.name,S.init]) : setup.names.concat([setup.name||'',setup.init||'']));
+i18nStart();
 function newGame(){ newState(setup); FX=[]; GHOST=null; chooser=null; }
 function chipsFor(o,actual){
   const a=[];
@@ -195,7 +197,7 @@ function renderSide(){
 function dots(){ return '<div class="dots" aria-hidden="true">'+S.queue.map((s,i)=>'<i class="'+(i<S.qi?'done':i===S.qi?'now':'')+'"></i>').join('')+'</div>'; }
 function renderGame(prev){
   zoomOut();
-  $('g-name').textContent=S.name; $('g-role').textContent=S.bgName+', callsign '+S.init+(S.daily?', daily mission':'');
+  $('g-name').textContent=S.name; $('g-role').innerHTML='<span>'+esc(S.bgName)+'</span><span>, callsign </span><span translate="no">'+esc(S.init)+'</span>'+(S.daily?'<span>, daily mission</span>':'');
   const ci=Math.min(coreIndex(),CORE_ORDER.length-1); $('g-phase').textContent='PHASE: '+CORE_ORDER[ci]+'  '+(ci+1)+'/'+CORE_ORDER.length;
   renderStats(prev); renderSide();
   const host=$('sit');
@@ -480,19 +482,20 @@ function syncMap(){ const box=$('maplabels'); if(!box) return; if(!MAPUI.show||!
 
 // ---------- share
 let lastResult=null;
-function shareText(){ const r=lastResult; return 'I scored '+r.score.toLocaleString('en')+' ('+r.rank.toLowerCase()+') on Lunar Trail'+(r.daily?', daily mission '+r.date:'')+'. My Moon base '+(r.done?'made it':'did not make it')+'. Can you beat me? '+location.href.split('#')[0]; }
+function shareText(){ const r=lastResult; // each sentence is translated on its own; the link stays as it is
+  return tr('I scored '+r.score.toLocaleString('en')+' on Lunar Trail'+(r.daily?', daily mission '+r.date:'')+'.')+' '+tr('Rank: '+r.rank+'.')+' '+tr(r.done?'My Moon base made it.':'My Moon base did not make it.')+' '+tr('Can you beat me?')+' '+location.href.split('#')[0]; }
 async function doShare(){ if(!lastResult) return; const text=shareText(); const note=$('share-note');
   try{ if(navigator.share){ await navigator.share({title:'Lunar Trail',text}); note.textContent='Shared.'; return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   try{ await navigator.clipboard.writeText(text); note.textContent='Result copied. Paste it anywhere to share.'; }
   catch(e){ note.textContent=text; } }
 function saveImage(){ if(!lastResult) return; const r=lastResult; const c=document.createElement('canvas'); c.width=1200; c.height=630; const x=c.getContext('2d');
   x.fillStyle='#080b12'; x.fillRect(0,0,1200,630); x.strokeStyle='#2a3550'; x.lineWidth=4; x.strokeRect(14,14,1172,602);
-  x.textAlign='center'; x.fillStyle='#f5c542'; x.font='84px "Jersey 15", monospace'; x.fillText('LUNAR TRAIL',600,96);
-  x.fillStyle=r.done?'#4ade80':'#f87171'; x.font='40px "Jersey 15", monospace'; x.fillText(r.done?'MISSION COMPLETE':'MISSION ABORTED',600,146);
+  x.textAlign='center'; x.fillStyle='#f5c542'; x.font='84px "Jersey 15", monospace'; x.fillText(tr('LUNAR TRAIL'),600,96);
+  x.fillStyle=r.done?'#4ade80':'#f87171'; x.font='40px "Jersey 15", monospace'; x.fillText(tr(r.done?'MISSION COMPLETE':'MISSION ABORTED'),600,146);
   const src=$('cv2'); x.imageSmoothingEnabled=false; const w=1040, h=Math.round(w*src.height/src.width); x.drawImage(src,80,172,w,Math.min(h,250)); x.strokeRect(80,172,w,Math.min(h,250));
-  x.fillStyle='#f5c542'; x.font='120px "Jersey 15", monospace'; x.fillText(r.score.toLocaleString('en'),600,520);
-  x.fillStyle='#6ec6ff'; x.font='36px "Jersey 15", monospace'; x.fillText(r.rank+'   '+r.name.toUpperCase(),600,562);
-  x.fillStyle='#8793ad'; x.font='26px "Jersey 15", monospace'; x.fillText(r.stats+(r.daily?'   DAILY '+r.date:''),600,596);
+  x.fillStyle='#f5c542'; x.font='120px "Jersey 15", monospace'; x.fillText(tr(r.score.toLocaleString('en')),600,520);
+  x.fillStyle='#6ec6ff'; x.font='36px "Jersey 15", monospace'; x.fillText(tr(r.rank)+'   '+r.name.toUpperCase(),600,562);
+  x.fillStyle='#8793ad'; x.font='26px "Jersey 15", monospace'; x.fillText(tr(r.stats)+(r.daily?'   '+tr('DAILY')+' '+r.date:''),600,596);
   c.toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='lunar-trail-'+r.score+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); $('share-note').textContent='Image saved to your downloads.'; },'image/png'); }
 
 // ---------- leaderboard
@@ -537,7 +540,7 @@ function boardHtml(){
   if(hasShared&&tab!=='device'&&sharedState==='loading') return h+'<p class="note">Loading scores...</p>';
   if(hasShared&&tab!=='device'&&sharedState==='error') return h+'<p class="note">The shared board could not be loaded right now.</p>';
   if(!rows||!rows.length) return h+'<p class="note">'+(tab==='today'?'Nobody has flown today’s daily mission yet. Be the first.':'No scores yet. Be the first.')+'</p>';
-  h+='<table class="lb"><tbody>'+rows.map((r,i)=>{ r=clean(r); const me=lastEntry&&r.score===lastEntry.score&&r.initials===lastEntry.initials&&r.mission===lastEntry.mission;
+  h+='<table class="lb"><tbody translate="no">'+rows.map((r,i)=>{ r=clean(r); const me=lastEntry&&r.score===lastEntry.score&&r.initials===lastEntry.initials&&r.mission===lastEntry.mission;
     return '<tr class="'+(me?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(r.initials)+'</td><td class="m">'+esc(r.mission||r.role)+'</td><td class="sc">'+r.score.toLocaleString('en')+'</td></tr>'; }).join('')+'</tbody></table>';
   if(tab==='today') h+='<p class="note">Daily mission scores for '+today()+'.'+(hasShared?' One best score per player.':' On this device.')+(sharedNote?' '+esc(sharedNote):'')+'</p>';
   else if(tab==='all') h+='<p class="note">One best score per player.'+(sharedNote?' '+esc(sharedNote):'')+'</p>';
@@ -885,7 +888,18 @@ $('again').addEventListener('click',()=>{ sfx('click'); setup.cargo={}; show('sc
 $('go-scores').addEventListener('click',()=>{ sfx('click'); renderBoards(); $('scores-modal').classList.add('on'); if(DB) loadShared(); });
 $('close-scores').addEventListener('click',()=>$('scores-modal').classList.remove('on'));
 $('scores-modal').addEventListener('click',e=>{ if(e.target===$('scores-modal')) $('scores-modal').classList.remove('on'); });
-for(const id of ['snd-title','snd-game']) $(id).addEventListener('click',()=>{ setSound(!soundOn); sfx('click'); });
+// settings: language and sound
+function buildLangMenu(){ const sel=$('set-lang'); const saved=langSaved(); sel.innerHTML='';
+  const auto=document.createElement('option'); auto.value=''; auto.textContent=tr('Browser language')+' ('+LANGS[langFromBrowser()]+')'; sel.appendChild(auto);
+  for(const [code,name] of Object.entries(LANGS)){ const o=document.createElement('option'); o.value=code; o.textContent=name; o.lang=code; sel.appendChild(o); }
+  sel.value=saved; $('set-note').hidden= I18N.lang==='en'; }
+function openSettings(){ sfx('click'); buildLangMenu(); $('settings-modal').classList.add('on'); $('set-lang').focus({preventScroll:true}); }
+for(const id of ['go-settings','set-game']) $(id).addEventListener('click',openSettings);
+$('close-settings').addEventListener('click',()=>$('settings-modal').classList.remove('on'));
+$('settings-modal').addEventListener('click',e=>{ if(e.target===$('settings-modal')) $('settings-modal').classList.remove('on'); });
+$('set-sound').addEventListener('click',()=>{ setSound(!soundOn); sfx('click'); });
+$('set-lang').addEventListener('change',e=>{ setLang(e.target.value,()=>{ buildLangMenu(); if(lastResult) $('share-note').textContent='\u00a0'; }); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('settings-modal').classList.contains('on')) $('settings-modal').classList.remove('on'); });
 setSound(soundOn);
 { const drawer=$('drawer'), deck=$('sit'), tg=$('deck-toggle'), con=$('console'), lb=$('log-btn');
   const openLog=on=>{ drawer.hidden= on===undefined? !drawer.hidden : !on; lb.setAttribute('aria-expanded',String(!drawer.hidden)); };

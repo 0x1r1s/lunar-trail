@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* hide the page until its language is ready (js/i18n.js shows it; this is the safety net) */document.documentElement.classList.add('i18n-wait');setTimeout(function(){document.documentElement.classList.remove('i18n-wait')},2500);</script>
 <title>Lunar Trail: full scene</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,6 +158,10 @@ table.lb tr.me td{color:#fff;background:#17170f}
 .note{color:var(--dim);font-size:13px;margin:8px 0 0}
 .modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:20px;z-index:40}
 .modal.on{display:grid}
+html.i18n-wait body{visibility:hidden}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;flex-wrap:wrap}
+.setrow .lab{margin:0}
+.setrow select.in{width:auto;min-width:220px;max-width:100%;cursor:pointer}
 .modal .pane{max-width:520px;width:100%;max-height:86vh;overflow:auto}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
@@ -620,7 +625,7 @@ html,body{overscroll-behavior:none}
       <button class="btn" id="go-setup">PRESS START <span aria-hidden="true">&gt;</span></button>
       <button class="btn ghost" id="go-scores">TOP SCORES</button>
       <button class="btn ghost" id="go-notebook">LAB NOTEBOOK</button>
-      <button class="btn ghost" id="snd-title">SOUND ON</button>
+      <button class="btn ghost" id="go-settings">SETTINGS</button>
     </div>
     <div class="fine px">BASED ON REAL RESEARCH FOR MISSIONS LIKE ARTEMIS<br>AN INDEPENDENT PROJECT, NOT AFFILIATED WITH NASA</div>
   </div>
@@ -710,7 +715,7 @@ html,body{overscroll-behavior:none}
       <div class="hud-l">
         <div class="who">
           <div class="badge"><canvas id="badge-moon" width="20" height="20" aria-hidden="true"></canvas></div>
-          <div style="min-width:0"><b id="g-name"></b><span id="g-role"></span><div class="phase" id="g-phase"></div></div>
+          <div style="min-width:0"><b id="g-name" translate="no"></b><span id="g-role"></span><div class="phase" id="g-phase"></div></div>
         </div>
         <div class="crewbar" id="crewbar" aria-label="Crew"></div>
       </div>
@@ -724,7 +729,7 @@ html,body{overscroll-behavior:none}
         <ol id="timeline" class="tl plan" aria-label="Mission plan"></ol>
         <div class="pbtns">
           <button type="button" class="pbtn" id="log-btn" aria-expanded="false">LOG</button>
-          <button type="button" class="pbtn" id="snd-game">SOUND ON</button>
+          <button type="button" class="pbtn" id="set-game">SETTINGS</button>
           <button type="button" class="pbtn" id="deck-toggle" aria-expanded="true">HIDE</button>
         </div>
       </div>
@@ -772,8 +777,14 @@ html,body{overscroll-behavior:none}
 </section>
 
 <div class="modal" id="tech-modal"><div class="pane" style="max-width:680px"><div id="tech-body"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost small" id="tech-back" hidden>BACK TO NOTEBOOK</button><button class="btn ghost small" id="tech-close">CLOSE</button></div></div></div>
+<div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="set-title"><div class="pane" style="max-width:480px"><h2 id="set-title">SETTINGS</h2>
+  <div class="setrow"><label class="lab" for="set-lang">LANGUAGE</label><select class="in" id="set-lang" translate="no"></select></div>
+  <div class="setrow"><span class="lab" id="set-sound-lab">SOUND</span><button type="button" class="btn ghost small" id="set-sound" aria-labelledby="set-sound-lab set-sound" aria-pressed="true">ON</button></div>
+  <p class="note" id="set-note" hidden>These translations have not been checked by a native speaker yet. If you spot a mistake, please let us know through the project's GitHub page.</p>
+  <div style="margin-top:16px;text-align:right"><button class="btn ghost small" id="close-settings">CLOSE</button></div></div></div>
 <div class="modal" id="scores-modal"><div class="pane"><h2>TOP SCORES</h2><div id="lb-modal"></div><div style="margin-top:16px;text-align:right"><button class="btn ghost small" id="close-scores">CLOSE</button></div></div></div>
 
+<script src="js/i18n.js"></script>
 <script src="js/content.js"></script>
 <script src="js/tech.js"></script>
 <script src="js/kids.js"></script>
