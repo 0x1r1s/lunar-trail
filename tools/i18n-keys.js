@@ -32,8 +32,9 @@ function collectContent(){
   for(const c of g.CREWDEF){ addText(c.title,'game'); addText(c.title.toUpperCase(),'ui'); addText(c.bonus,'game'); addText(c.def,'game');
     const t=c.title.toLowerCase(); addText(c.title+', back on Earth','ui'); addText(NAMES[0]+', '+t+', back on Earth.','ui'); addText(NAMES[0]+', '+t+'.','ui'); }
   for(const c of g.CARGO){ addText(c.name,'game'); addText(c.name.toUpperCase(),'ui'); addText(c.desc,'game'); }
-  // what lowers a risk: your doctor and/or one cargo item, shown on chips and on the risk screen (see engine.js preview)
-  const bys=[['YOUR DOCTOR']].concat(g.CARGO.map(c=>[c.name.toUpperCase()]),g.CARGO.map(c=>['YOUR DOCTOR',c.name.toUpperCase()]));
+  // what lowers a risk: one cargo item, shown on chips and on the risk screen (see engine.js preview)
+  addText('HIGHER WITH NO DOCTOR','ui');
+  const bys=g.CARGO.map(c=>[c.name.toUpperCase()]);
   for(const by of bys){ const up=by.join(' AND '), low=by.join(' and ').toLowerCase();
     for(const t of ['CUT BY '+up,'RISK REMOVED BY '+up]) addText(t,'ui');
     addText('SAFER THANKS TO '+up,'kids'); addText('NO RISK THANKS TO '+up,'kids');

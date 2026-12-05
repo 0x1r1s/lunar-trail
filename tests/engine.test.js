@@ -95,3 +95,22 @@ test('missing the launch window costs what the screens say', ()=>{
   assert.equal(g.finalize(),true); assert.equal(S.budget,b-g.LATE_FEE); assert.ok(S.support<sup);
   const sc=g.scoreOf(); assert.ok(sc.late); assert.ok(sc.parts.some(p=>p[2]===-4*g.LATE_PTS));
 });
+
+test('risks: the doctor is the normal case, cargo is shown as a cut, a missing doctor raises the risk', ()=>{
+  // find a crew risk in the first phases of some game
+  let found=0;
+  for(let k=0;k<40&&!found;k++){
+    g.newState({bg:g.BACKGROUNDS[0],cargo:{},kids:false,seed:'risk-'+k});
+    for(let n=0;n<12&&!found;n++){ const S=g.getS(); if(S.over||S.qi>=S.queue.length) break; const it=g.current();
+      if(it.type!=='event') for(const c of it.choices){ const o=g.preview(c.calc); if(!o.risk||!o.risk.crew) continue;
+        assert.ok(!o.risk.by.includes('YOUR DOCTOR'),'the doctor is listed as a cut');
+        assert.equal(o.risk.base,o.risk.p,'with a doctor and no cargo, the risk is not shown as lowered');
+        assert.equal(o.risk.noDoc,false);
+        const doc=S.crew.find(m=>m.job==='doc'); doc.here=false;
+        const o2=g.preview(c.calc); doc.here=true;
+        assert.ok(o2.risk&&o2.risk.noDoc&&o2.risk.p>o.risk.p,'without the doctor the risk is higher and flagged');
+        found++; break; }
+      g.step(it,it.type==='event'?null:it.choices[0]); g.getS().qi++; }
+  }
+  assert.ok(found,'no crew risk found to check');
+});

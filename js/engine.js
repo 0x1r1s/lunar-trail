@@ -68,8 +68,12 @@ function preview(calc){ const r=calc(S); const o={budget:0,supplies:0,indep:0,sc
   if(f.end==='fuel'&&S.f.ind==='pad'&&o.budget>0){ o.budget+=PAD_BONUS; o.syn.push('LANDING PAD: +$'+PAD_BONUS+'M FROM SHIPS THAT CAN LAND SAFELY'); }
   if(o.science>0) o.science=Math.round(o.science*S.sciMult*(crewHere('geo')?1.25:1));
   if(S.kids&&o.crewLoss){ o.crewLoss=0; o.kidHurt=1; o.supplies-=5; o.days+=3; }
-  if(o.risk){ const r={...o.risk}; let p=r.p*(S.kids?KIDS_RISK:1); const base=Math.min(0.7,Math.round(p*20)/20); const by=[]; if(r.crew&&crewHere('doc')){ p-=0.15; by.push('YOUR DOCTOR'); } const gn= r.guard? (S.cargo[r.guard]||0) : 0; if(gn){ p-=0.15*gn; by.push(CARGO_BY[r.guard].name.toUpperCase()); }
-    p=Math.min(0.7,Math.round(p*20)/20); if(p<0.25){ o.safeBy=by; o.risk=null; } else { r.p=p; r.base=base; r.by=by; r.covered=false; o.risk=r; } }
+  // A doctor is part of every starting crew, so the risk with a doctor is the normal one and is not shown as a cut.
+  // What the player chose (cargo) is shown as a cut from that; losing the doctor is shown as a raised risk.
+  if(o.risk){ const r={...o.risk}; let p=r.p*(S.kids?KIDS_RISK:1); const noDoc=!!r.crew&&!crewHere('doc'); if(r.crew&&!noDoc) p-=0.15;
+    const round=x=>Math.min(0.7,Math.round(x*20)/20), base=round(p), by=[];
+    const gn= r.guard? (S.cargo[r.guard]||0) : 0; if(gn){ p-=0.15*gn; by.push(CARGO_BY[r.guard].name.toUpperCase()); }
+    p=round(p); if(p<0.25){ o.safeBy=by; o.risk=null; } else { r.p=p; r.base=base; r.by=by; r.noDoc=noDoc; r.covered=false; o.risk=r; } }
   return o; }
 
 // apply an outcome object; returns {out, lost, hurt}
