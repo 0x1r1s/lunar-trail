@@ -43,6 +43,7 @@ function collectContent(){
   for(const n of [1,2]){ const d=n===1?' DAY':' DAYS';
     for(const t of ['MISSES THE LAUNCH WINDOW BY '+n+d, n+' MORE'+d+' LATE','LEAVES '+n+d+' SPARE',n+d+' SPARE',n+' DAYS LATE']) addText(t,'ui');
     addText('TOO LATE FOR THE ROCKET HOME BY '+n+d,'kids'); }
+  addText('30% RISK, DOWN FROM 45%','ui'); addText('30% CHANCE OF TROUBLE, DOWN FROM 45%','kids');   // a risk lowered by crew or cargo
   for(const k of g.CORE_ORDER){ addText(k,'ui'); addText(g.CORE[k].title,'game'); deep(g.CORE[k].fact,'game'); addText(g.NASA[k].line,'game'); }
   for(const s of Object.values(g.SITS)){ addText(s.key,'ui'); addText(s.title,'game'); addText(s.fact,'game'); }
   for(const e of Object.values(g.EVENTS)){ addText(e.title,'game'); addText(e.title.toUpperCase(),'ui'); addLabel(e.title.toUpperCase(),'game'); addText(e.fact,'game'); }

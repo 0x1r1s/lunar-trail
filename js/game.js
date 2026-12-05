@@ -90,14 +90,16 @@ function chipsFor(o,actual){
   if(o.crewLoss) a.push(['-'+o.crewLoss+' CREW','bad']);
   if(o.imports) a.push(['RESUPPLY $10M EACH PHASE','bad']);
   if(o.use) a.push(['USES '+CARGO_BY[o.use].name.toUpperCase(),'ice']);
-  if(!actual&&o.risk) a.push([Math.round(o.risk.p*100)+'% RISK','warn']);
+  // the risk shown already includes what lowers it, so say so and name the reason right next to it
+  if(!actual&&o.risk){ const p=Math.round(o.risk.p*100), b=Math.round((o.risk.base||o.risk.p)*100);
+    a.push([b>p? p+'% RISK, DOWN FROM '+b+'%' : p+'% RISK','warn']);
+    if(o.risk.by.length) a.push(['CUT BY '+o.risk.by.join(' AND '),'good']); }
   if(!actual){ const fc=choiceForecast(o);
     if(o.days>0&&fc.spareAfter<0) a.push([fc.spareBefore>=0? 'MISSES THE LAUNCH WINDOW BY '+(-fc.spareAfter)+(fc.spareAfter===-1?' DAY':' DAYS') : (o.days===1?'1 MORE DAY':o.days+' MORE DAYS')+' LATE','bad']);
     else if(o.days>0&&fc.spareAfter<=5) a.push(['LEAVES '+fc.spareAfter+(fc.spareAfter===1?' DAY':' DAYS')+' SPARE','warn']);
     const sf=fc.supply, now=supplyForecast();
     if(sf.short&&sf.phases<=SUPPLY_WARN_PHASES) a.push([sf.phases===0?'SUPPLIES RUN OUT NOW':'SUPPLIES RUN OUT IN '+sf.phases+(sf.phases===1?' PHASE':' PHASES'),'bad']);
     else if(now.short&&now.phases<=SUPPLY_WARN_PHASES&&!sf.short) a.push(['SUPPLIES LAST TO THE END','good']); }
-  if(!actual&&o.risk&&o.risk.by.length) a.push(['CUT BY '+o.risk.by.join(' AND '),'good']);
   if(!actual&&o.safeBy&&o.safeBy.length) a.push(['RISK REMOVED BY '+o.safeBy.join(' AND '),'good']);
   if(!a.length) a.push(['NO COST','good']);
   return a.map(([t,k])=>'<span class="chip c-'+k+'">'+esc(kw(t))+'</span>').join('');
