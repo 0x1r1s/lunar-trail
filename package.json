@@ -3,7 +3,7 @@
   "private": true,
   "description": "A short browser game about building the first base on the Moon.",
   "scripts": {
-    "test": "node --test tests/content.test.js tests/engine.test.js tests/balance.test.js",
+    "test": "node --test tests/content.test.js tests/engine.test.js tests/balance.test.js tests/i18n.test.js",
     "test:browser": "node tests/browser.test.js",
     "simulate": "node tools/simulate.js"
   },

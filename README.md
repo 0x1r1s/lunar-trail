@@ -24,10 +24,25 @@ The game runs straight from these files, with no build step:
 - `js/tech.js`: the tech files. `js/kids.js`: the kids version of all the text.
 - `js/engine.js`: the rules, plus the balance knobs (launch window, penalties and so on).
 - `js/game.js`: screens, sound and pixel art.
+- `js/i18n.js` and `js/lang/`: translations (see below).
 
 To check a change, run `npm test` (content, rules and balance checks, with no install needed) and `npm run test:browser` (plays full games in a browser, after `npm install`). Both also run on GitHub for every push.
 
 To see how a change affects balance, run `node tools/simulate.js`. It plays thousands of games and prints win rates, average scores and how often each choice is picked. Add `--kids` for the kids version, or `--best 400` to measure how often each option is really the best one.
+
+## Languages
+
+The game plays in English, Spanish, French and German. It follows the browser's language, and players can pick another one (and turn sound on or off) under SETTINGS. The choice is remembered on that device.
+
+The Spanish, French and German text was machine-translated and has not been checked by native speakers yet; the settings window says so. Corrections are welcome: each language is one file, `js/lang/es.js`, `js/lang/fr.js` or `js/lang/de.js`, with one line per English sentence. Shared terms are listed in `tools/i18n/glossary.md`.
+
+The game code stays in English. `js/i18n.js` translates text as it appears on the page, one sentence at a time, with numbers and names replaced by `{0}` and `{n0}`. So when you change or add English text:
+
+1. Run `node tools/i18n-keys.js --browser` to update the list of texts, `tools/i18n/keys.json`.
+2. Run `node tools/i18n-keys.js --missing es` (and `fr`, `de`) to list what needs translating, and add those lines to the language file.
+3. `npm test` fails if any language is missing a text or changes a placeholder, and `npm run test:browser` plays games in each language and fails on any text that is left in English.
+
+To add a language, add it to `LANGS` in `js/i18n.js`, create `js/lang/<code>.js` the same way, and add it to the glossary.
 
 ## Accuracy
 

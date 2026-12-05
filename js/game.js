@@ -476,9 +476,15 @@ function syncMap(){ const box=$('maplabels'); if(!box) return; if(!MAPUI.show||!
     if(!el){ el=document.createElement('button'); el.type='button'; el.dataset.idx=it.idx; const n=it.idx;
       el.addEventListener('click',()=>{ if(chooser) chooser.pick(n); }); el.addEventListener('pointerenter',()=>setGhost(n)); el.addEventListener('pointerleave',()=>setGhost(sel)); el.addEventListener('focus',()=>setGhost(n)); el.addEventListener('blur',()=>setGhost(sel)); box.appendChild(el); }
     if(el.textContent!==it.label) el.textContent=it.label; const cls='maplab '+it.al+(it.on?' on':''); if(el.className!==cls) el.className=cls;
-    el.style.left=Math.round(ox+it.x*k)+'px'; el.style.top=Math.round(oy+it.y*k)+'px'; }
+    // keep each label on screen: as wide as the room between its pin and the edge (long names wrap), and below the stat bar
+    const x=Math.round(ox+it.x*k); el.style.left=x+'px'; el.style.top=Math.round(oy+it.y*k)+'px';
+    el.style.maxWidth=Math.max(90,(it.al==='right'? x : vr.width-x)-6)+'px';
+    const st=$('stats'), sr=st&&st.offsetParent? st.getBoundingClientRect() : null, er=el.getBoundingClientRect();
+    if(sr&&er.top<sr.bottom+4&&er.right>sr.left&&er.left<sr.right) el.style.top=Math.round(oy+it.y*k+(sr.bottom+4-er.top))+'px'; }
   let h=box.querySelector('.maphint'); if(!h){ h=document.createElement('div'); h.className='maphint'; h.textContent='TAP A SITE ON THE MOON'; box.appendChild(h); }
-  h.style.left=Math.round(ox+MAPUI.hint.x*k)+'px'; h.style.top=Math.round(oy+MAPUI.hint.y*k)+'px'; }
+  h.style.left=Math.round(ox+MAPUI.hint.x*k)+'px'; h.style.top=Math.round(oy+MAPUI.hint.y*k)+'px';
+  // on a narrow screen long site names wrap and can cover the hint; the pins say the same thing, so drop it then
+  const hr=h.getBoundingClientRect(); h.style.visibility=[...box.querySelectorAll('.maplab')].some(l=>{ const r=l.getBoundingClientRect(); return r.bottom>hr.top+2&&r.top<hr.bottom&&r.right>hr.left&&r.left<hr.right; })? 'hidden' : ''; }
 
 // ---------- share
 let lastResult=null;

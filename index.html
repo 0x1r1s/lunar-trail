@@ -548,6 +548,7 @@ html,body{overscroll-behavior:none}
 .maplabels{position:absolute;inset:0;z-index:3;pointer-events:none;line-height:1.2}
 .maplabels[hidden]{display:none}
 .maplab{position:absolute;pointer-events:auto;transform:translate(0,-50%);font-family:"Jersey 15",monospace;font-size:19px;letter-spacing:.05em;color:var(--ink);background:rgba(15,20,32,.94);border:2px solid var(--line2);border-radius:0;padding:4px 12px 5px;min-height:34px;white-space:nowrap}
+.maplab[style*=max-width]{white-space:normal;text-align:center}
 .maplab.right{transform:translate(-100%,-50%)}
 .maplab:hover{border-color:var(--gold)}
 .maplab.on{border-color:var(--gold);color:var(--gold);background:#17170f}

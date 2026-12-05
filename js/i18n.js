@@ -23,8 +23,9 @@ function i18nNormalize(s,names){
   const list=(names||[]).filter(n=>n&&/[A-Za-z]/.test(n)).sort((a,b)=>b.length-a.length);
   for(const n of list){ const re=new RegExp('(^|[^A-Za-z])'+reEsc(n)+'(?![A-Za-z])','g'); if(re.test(k)){ const i=found.length; found.push(n); k=k.replace(re,(m,p)=>p+String.fromCharCode(0xE000+i)); } }
   const nums=[]; k=k.replace(I18N_NUM,m=>{ nums.push(m); return '{'+(nums.length-1)+'}'; });
-  k=k.replace(/[\uE000-\uE0FF]/g,c=>'{n'+(c.charCodeAt(0)-0xE000)+'}');
-  return {key:k,nums,names:found};
+  // number names in the order they appear (longest names were matched first, so the markers are out of order)
+  const order=[]; k=k.replace(/[\uE000-\uE0FF]/g,c=>{ const i=c.charCodeAt(0)-0xE000; let j=order.indexOf(i); if(j<0){ j=order.length; order.push(i); } return '{n'+j+'}'; });
+  return {key:k,nums,names:order.map(i=>found[i])};
 }
 // numbers keep their value but follow the language's way of writing decimals and thousands
 function i18nNumber(tok,lang){

@@ -18,6 +18,8 @@ const NAMES=['Riley','Sam','Maya','Kenji','TST','Moon Base One'];
 
 const keys=new Map();   // key -> Set of contexts
 function addKey(k,ctx){ if(!/[A-Za-z]/.test(k.replace(/\{n?\d+\}/g,''))) return; if(!keys.has(k)) keys.set(k,new Set()); keys.get(k).add(ctx); }
+// the game log and recap write a choice label or event title in sentence case: "BUILD A GREENHOUSE" -> "Build a greenhouse."
+function addLabel(s,ctx){ if(typeof s!=='string'||!s) return; const l=s.charAt(0)+s.slice(1).toLowerCase(); addText(l,ctx); addText(l+'.',ctx); }
 function addText(s,ctx){ if(typeof s!=='string') return; I.i18nSentences(s).forEach((c,i)=>{ if(i%2) return; const core=c.trim(); if(!core||!/[A-Za-z]/.test(core)) return; addKey(I.i18nNormalize(core,NAMES).key,ctx); }); }
 
 // ---------- 1. content, read through real game states
@@ -27,11 +29,23 @@ function collectContent(){
   const deep=(v,ctx)=>{ if(typeof v==='string') addText(v,ctx); else if(Array.isArray(v)) v.forEach(x=>deep(x,ctx)); else if(v&&typeof v==='object') for(const x of Object.values(v)) deep(x,ctx); };
   // static tables
   for(const b of g.BACKGROUNDS){ addText(b.name,'game'); addText(b.desc,'game'); b.tags.forEach(t=>addText(t[0],'ui')); }
-  for(const c of g.CREWDEF){ addText(c.title,'game'); addText(c.title.toUpperCase(),'ui'); addText(c.bonus,'game'); addText(c.def,'game'); }
+  for(const c of g.CREWDEF){ addText(c.title,'game'); addText(c.title.toUpperCase(),'ui'); addText(c.bonus,'game'); addText(c.def,'game');
+    const t=c.title.toLowerCase(); addText(c.title+', back on Earth','ui'); addText(NAMES[0]+', '+t+', back on Earth.','ui'); addText(NAMES[0]+', '+t+'.','ui'); }
   for(const c of g.CARGO){ addText(c.name,'game'); addText(c.name.toUpperCase(),'ui'); addText(c.desc,'game'); }
+  // what lowers a risk: your doctor and/or one cargo item, shown on chips and on the risk screen (see engine.js preview)
+  const bys=[['YOUR DOCTOR']].concat(g.CARGO.map(c=>[c.name.toUpperCase()]),g.CARGO.map(c=>['YOUR DOCTOR',c.name.toUpperCase()]));
+  for(const by of bys){ const up=by.join(' AND '), low=by.join(' and ').toLowerCase();
+    for(const t of ['CUT BY '+up,'RISK REMOVED BY '+up]) addText(t,'ui');
+    addText('SAFER THANKS TO '+up,'kids'); addText('NO RISK THANKS TO '+up,'kids');
+    addText('30% chance of trouble, already lowered by '+low,'game'); addText('30% chance of trouble, already made safer by '+low,'kids'); }
+  for(const k of [2,3,4]){ const n=NAMES.slice(0,k).join(' and '); addText(n+' were sent home along the way.','game'); }
+  // schedule chips and the day tile (game.js chipsFor and dayNote), singular and plural
+  for(const n of [1,2]){ const d=n===1?' DAY':' DAYS';
+    for(const t of ['MISSES THE LAUNCH WINDOW BY '+n+d, n+' MORE'+d+' LATE','LEAVES '+n+d+' SPARE',n+d+' SPARE',n+' DAYS LATE']) addText(t,'ui');
+    addText('TOO LATE FOR THE ROCKET HOME BY '+n+d,'kids'); }
   for(const k of g.CORE_ORDER){ addText(k,'ui'); addText(g.CORE[k].title,'game'); deep(g.CORE[k].fact,'game'); addText(g.NASA[k].line,'game'); }
   for(const s of Object.values(g.SITS)){ addText(s.key,'ui'); addText(s.title,'game'); addText(s.fact,'game'); }
-  for(const e of Object.values(g.EVENTS)){ addText(e.title,'game'); addText(e.title.toUpperCase(),'ui'); addText(e.fact,'game'); }
+  for(const e of Object.values(g.EVENTS)){ addText(e.title,'game'); addText(e.title.toUpperCase(),'ui'); addLabel(e.title.toUpperCase(),'game'); addText(e.fact,'game'); }
   for(const q of g.QUIZ.concat(g.GENERAL_Q)){ addText(q.q,'game'); q.a.forEach(a=>addText(a,'game')); }
   for(const t of Object.values(g.TECH)){ for(const f of ['name','real','how','rx','ready','line']) if(t[f]) addText(t[f],'tech'); addText(t.name.toUpperCase(),'ui');
     (t.uses||[]).forEach(u=>{ addText(u[0],'tech'); addText(u[1],'tech'); }); t.nums.forEach(n=>{ addText(n[0],'tech'); addText(n[1],'tech'); addText(n[2],'ui'); });
@@ -39,7 +53,7 @@ function collectContent(){
   for(const v of Object.values(g.KTECH)){ addText(v[0],'kids'); addText(v[0].toUpperCase(),'kids'); addText(v[1],'kids'); }
   for(const q of Object.values(g.KQUIZ).concat(g.KQUIZ_GENERAL)){ addText(q.q,'kids'); q.a.forEach(a=>addText(a,'kids')); }
   for(const [k,v] of Object.entries(g.KUI)){ if(k==='chips') v.forEach(p=>addText(p[1],'kids')); else deep(v,'kids'); }
-  for(const e of Object.values(g.KE)) for(const f of ['title','fact']) if(typeof e[f]==='string') addText(e[f],'kids');
+  for(const e of Object.values(g.KE)){ for(const f of ['title','fact']) if(typeof e[f]==='string') addText(e[f],'kids'); if(typeof e.title==='string') addLabel(e.title.toUpperCase(),'kids'); }
   for(const e of Object.values(g.KC)){ if(typeof e.text==='string') addText(e.text,'kids'); if(typeof e.title==='string') addText(e.title,'kids'); if(typeof e.fact==='string') addText(e.fact,'kids'); }
   // everything that depends on the game state: walk many games in both versions
   for(let k=0;k<600;k++){ const kids=k%2===1;
@@ -48,12 +62,12 @@ function collectContent(){
     for(;;){ const S=S0(); if(S.over||S.qi>=S.queue.length) break; const it=g.current();
       const ctx=kids?'kids':'game';
       if(it.type!=='event'){ if(it.text) addText(it.text(S),'game');
-        it.choices.forEach((c,i)=>{ addText(g.val(c.label),'game'); addText(g.val(c.desc),'game'); const o=g.preview(c.calc);
+        it.choices.forEach((c,i)=>{ addText(g.val(c.label),'game'); addLabel(g.val(c.label),'game'); addText(g.val(c.desc),'game'); const o=g.preview(c.calc);
           for(const f of ['out','fact']) addText(o[f],'game'); if(o.factKey&&it.fact) addText(it.fact[o.factKey],'game');
           if(o.risk){ addText(o.risk.text,'game'); addText(o.risk.saved,'game'); for(const n of NAMES.slice(0,4)){ addText((o.risk.text||'').replace('{name}',n),'game'); addText((o.risk.saved||'').replace('{name}',n),'game'); } }
           for(const n of NAMES.slice(0,4)) addText((o.out||'').replace('{name}',n),'game');
           const kc=g.KC[it.id]&&g.KC[it.id].c[i];
-          if(kc) for(const f of ['l','d','out','hit','saved','fact']) if(kc[f]!==undefined){ const v=typeof kc[f]==='function'? kc[f](S,o) : kc[f]; addText(v,'kids'); }
+          if(kc) for(const f of ['l','d','out','hit','saved','fact']) if(kc[f]!==undefined){ const v=typeof kc[f]==='function'? kc[f](S,o) : kc[f]; addText(v,'kids'); if(f==='l') addLabel(String(v).toUpperCase(),'kids'); }
           if(kc&&kc.hurt) for(const n of NAMES.slice(0,4)) addText(kc.hurt(n),'kids');
         });
         const ke=g.KC[it.id]; if(ke&&typeof ke.text==='function') addText(ke.text(S),'kids');
@@ -142,7 +156,8 @@ async function main(){
   if(args[0]==='--missing'){ const have=langKeys(args[1]); const all=JSON.parse(fs.readFileSync(file,'utf8')); const miss=all.filter(e=>have[e.key]===undefined); console.log(JSON.stringify(miss,null,1)); console.error(miss.length+' of '+all.length+' keys missing in '+args[1]); return; }
   collectContent(); collectScreens();
   if(args.includes('--browser')){ const seen=await collectBrowser(); for(const k of seen) addKey(k,'ui'); }
-  else if(fs.existsSync(file)){ for(const e of JSON.parse(fs.readFileSync(file,'utf8'))) if(e.seen) addKey(e.key,'ui'); }   // keep keys found on screen earlier
+  // keep keys found on screen in earlier runs too: games are random, so one run never shows everything
+  if(fs.existsSync(file)){ for(const e of JSON.parse(fs.readFileSync(file,'utf8'))) if(e.seen) addKey(e.key,'ui'); }
   const order=['kids','tech','game','ui'];
   const out=[...keys].map(([key,ctxs])=>({key,ctx:order.find(c=>ctxs.has(c)&&!(c==='ui'&&ctxs.size>1))||[...ctxs][0],...(ctxs.has('ui')?{seen:true}:{})}))
     .sort((a,b)=>order.indexOf(a.ctx)-order.indexOf(b.ctx)||a.key.localeCompare(b.key));
