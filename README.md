@@ -11,7 +11,7 @@ There are two versions, chosen at the start:
 - **Kids (8 to 12):** everything is written for young players, from the choices and outcomes to the facts, science cards and quiz. There is a bigger budget and smaller risks. Hurt astronauts rest and get better, and if you run out of money or supplies, Earth sends help (for a points penalty).
 - **Teens and adults:** the full challenge. Astronauts can be sent home, and the mission ends if the money or supplies run out.
 
-Science and public support pay out every phase, so investing early in discovery or outreach grows your income. Some systems work better together: a reactor makes the oxygen furnace and smelter cheaper, a greenhouse plus water recycling cuts supply use, and Moon bricks make every later building cheaper.
+Money is tight: every purchase counts, and the only regular payments are the cost of supplies shipped from Earth. Some systems work better together: a reactor makes the oxygen furnace and smelter cheaper, a greenhouse plus water recycling cuts supply use, and Moon bricks make every later building cheaper.
 
 Scores are saved in your browser only. No personal data is collected.
 

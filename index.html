@@ -573,7 +573,7 @@ html,body{overscroll-behavior:none}
 .pbtns{display:flex;gap:6px;flex:none}
 .pbtn{font-family:"Jersey 15",monospace;font-size:16px;letter-spacing:.04em;background:rgba(8,11,18,.6);border:1px solid var(--line2);border-radius:0;color:var(--muted);padding:3px 10px;min-height:30px;white-space:nowrap}
 .pbtn:hover,.pbtn[aria-expanded="true"]#log-btn{color:var(--gold);border-color:var(--gold)}
-.fs .console .drawer{position:absolute;z-index:8;right:max(18px,calc((100% - 1320px)/2));bottom:calc(100% - 30px);width:min(440px,calc(100% - 36px));max-height:min(72vh,580px);overflow:auto;flex:none;background:rgba(15,20,32,.98);border:2px solid var(--gold);padding:14px 16px}
+.fs .console .drawer{position:absolute;z-index:8;top:auto;left:auto;right:max(18px,calc((100% - 1320px)/2));bottom:calc(100% - 30px);width:min(440px,calc(100% - 36px));max-height:min(72vh,580px);overflow:auto;flex:none;background:rgba(15,20,32,.98);border:2px solid var(--gold);padding:14px 16px}
 .fs .console .drawer[hidden]{display:none}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
 .fs .drawer .dhead h2{font-size:22px;color:var(--gold);margin:0}
@@ -602,6 +602,32 @@ html,body{overscroll-behavior:none}
   .fs .console ol.tl.plan .ico{width:30px;height:30px} .fs .console ol.tl.plan li::before{top:13.5px} .pbtn{font-size:19px;min-height:40px;padding:6px 12px}
 }
 .fs .console{z-index:7}
+
+/* ----- scrolling fixes ----- */
+.fs .console{max-height:max(46%,330px)}
+.fs .console .deck>.dk-l{position:sticky;top:0;z-index:1}
+.fs .console .deck .rk{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2.2fr);column-gap:28px;row-gap:2px;align-items:center;text-align:left;padding:0}
+.fs .console .deck .rk>small{grid-column:1;grid-row:1;margin:0}
+.fs .console .deck .rk>h1{grid-column:1;grid-row:2;margin:0;font-size:clamp(20px,2.4vw,28px)}
+.fs .console .deck .rk>.rk-odds{grid-column:1;grid-row:3;margin:0}
+.fs .console .deck .rk>#rk-skip{grid-column:1;grid-row:4;justify-self:start}
+.fs .console .deck .rk>.rmeter{grid-column:2;grid-row:1/3;max-width:none;width:100%;margin:0;height:34px}
+.fs .console .deck .rk>.rlabels{grid-column:2;grid-row:3;max-width:none;width:100%;margin:2px 0 0}
+.fs .console .deck .rk>.rk-verdict{grid-column:2;grid-row:4;margin:4px 0 0;font-size:clamp(26px,3vw,38px);line-height:1.1}
+.fs .console .deck .rk>.rk-note{grid-column:2;grid-row:5;margin:0}
+@media (max-width:1000px), (orientation:portrait) and (max-width:1100px){
+  .fs .console .deck>.dk-l{position:static}
+  .fs .console .deck .rk{display:block;text-align:center}
+  .fs .console .deck .rk>small{margin-bottom:2px}
+  .fs .console .deck .rk>h1{margin-bottom:2px}
+  .fs .console .deck .rk>.rk-odds{margin:0 0 8px}
+  .fs .console .deck .rk>.rmeter{height:30px}
+  .fs .console .deck .rk>.rk-verdict{margin:8px 0 2px;font-size:30px}
+}
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px){ .fs .console{max-height:none} }
+/* log: a side panel that always fits inside the window (phones keep their full-screen version) */
+.fs .console .drawer{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;left:auto;width:min(440px,calc(100% - 24px));max-height:none;z-index:40;overscroll-behavior:contain}
+@media (max-width:760px), (orientation:portrait) and (max-width:1100px), (max-height:520px) and (min-width:480px) and (orientation:landscape){ .fs .console .drawer{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto} }
 </style>
 </head>
 <body>
@@ -818,9 +844,9 @@ function setSound(on){ soundOn=on; try{ localStorage.setItem('lunar-trail-sound'
 
 // ---------- data
 const BACKGROUNDS=[
- {id:'director',name:'Agency Director',desc:'You hold the purse strings. More money to spend, but nothing special on your score.',budget:620,mult:1.0,tags:[['BUDGET $620M','good'],['SCORE x1.0','gold']]},
- {id:'engineer',name:'Chief Engineer',desc:'You know how to build. Machines made for the Moon cost you 15% less.',budget:480,mult:1.2,build:0.85,tags:[['BUDGET $480M','good'],['SCORE x1.2','gold'],['BUILDS -15%','ice']]},
- {id:'scientist',name:'Lead Scientist',desc:'You came for discovery. A tight budget, but every finding counts for more.',budget:420,mult:1.3,sci:1.25,tags:[['BUDGET $420M','good'],['SCORE x1.3','gold'],['SCIENCE +25%','sci']]},
+ {id:'director',name:'Agency Director',desc:'You hold the purse strings. More money to spend, but nothing special on your score.',budget:310,mult:1.0,tags:[['BUDGET $310M','good'],['SCORE x1.0','gold']]},
+ {id:'engineer',name:'Chief Engineer',desc:'You know how to build. Machines made for the Moon cost you 15% less.',budget:280,mult:1.2,build:0.85,tags:[['BUDGET $280M','good'],['SCORE x1.2','gold'],['BUILDS -15%','ice']]},
+ {id:'scientist',name:'Lead Scientist',desc:'You came for discovery. Every finding counts for more, but science is expensive, so money runs short fast.',budget:290,mult:1.3,sci:1.25,tags:[['BUDGET $290M','good'],['SCORE x1.3','gold'],['SCIENCE +25%','sci']]},
 ];
 const CREWDEF=[
  {job:'pilot',title:'Pilot',def:'Riley',col:'#6f9bd6',bonus:'Trips to orbit cost 30% less.'},
@@ -1143,7 +1169,7 @@ const KQUIZ_GENERAL=[
 ];
 // screens and labels
 const KUI={
- bg:{director:'You are the boss of the space agency. You get the most money to spend.',engineer:'You are great at building things. Machines cost you less to build.',scientist:'You love discoveries. You get less money, but science gives you more points.'},
+ bg:{director:'You are the boss of the space agency. You get the most money to spend.',engineer:'You are great at building things. Machines cost you less to build.',scientist:'You love discoveries. Science gives you more points, but it costs a lot, so be careful with money.'},
  modes:['Everyone who plays today gets the same surprises. Compare scores with your friends!','New surprises every time you play.'],
  crewHint:'Give your four astronauts names! Each one has a special skill.',
  bonus:{pilot:'Flying up into space costs less.',geo:'Science discoveries are worth more.',doc:'Keeps the crew safer when things go wrong.',eng:'Machines cost less to build.'},
@@ -1151,7 +1177,7 @@ const KUI={
  cargoWarn:'Your lander can only carry 10 tonnes, which is about half of everything here. Money you spend on cargo is money you can’t spend on your base. Choose carefully!',
  cargo:{parts:'Fixes things that break, like a stuck rover or a leak. It also makes breakdowns less likely.',rations:'More air, water and food. Nice to have, but heavy!',batt:'Keeps the power on when it gets dark.',shelter:'A safe room that protects the crew from a solar storm.',med:'Helps a hurt or sick astronaut get better.',radio:'Helps if you lose contact with Earth or a delivery is late.',seeds:'Spare seeds, in case your first plants don’t grow.'},
  stats:{BUDGET:'MONEY',INDEPENDENCE:'MOON-MADE',SUPPORT:'FANS'},
- chips:[['RESUPPLY $10M EACH PHASE','DELIVERY: $10M EVERY PHASE'],['INCOME EACH PHASE','MONEY EVERY PHASE'],['INDEPENDENCE','MOON-MADE'],[' SUPPORT',' FANS'],['% RISK','% CHANCE OF TROUBLE'],['CUT BY ','SAFER THANKS TO '],['RISK REMOVED BY ','NO RISK THANKS TO '],['SYNERGY: ','COMBO! '],['REACTOR POWER: -30% COST','YOUR POWER PLANT MAKES IT 30% CHEAPER'],['MOON BRICKS: -20% COST','MOON BRICKS MAKE IT 20% CHEAPER'],['CLOSED LOOP WITH YOUR RECYCLER: -3% SUPPLY USE EACH PHASE','WORKS WITH YOUR WATER RECYCLER, SO YOU USE LESS SUPPLIES'],['NO COST','FREE!']],
+ chips:[['RESUPPLY $10M EACH PHASE','DELIVERY: $10M EVERY PHASE'],['INDEPENDENCE','MOON-MADE'],[' SUPPORT',' FANS'],['% RISK','% CHANCE OF TROUBLE'],['CUT BY ','SAFER THANKS TO '],['RISK REMOVED BY ','NO RISK THANKS TO '],['SYNERGY: ','COMBO! '],['REACTOR POWER: -30% COST','YOUR POWER PLANT MAKES IT 30% CHEAPER'],['MOON BRICKS: -20% COST','MOON BRICKS MAKE IT 20% CHEAPER'],['CLOSED LOOP WITH YOUR RECYCLER: -3% SUPPLY USE EACH PHASE','WORKS WITH YOUR WATER RECYCLER, SO YOU USE LESS SUPPLIES'],['NO COST','FREE!']],
  badges:['All four astronauts made it to the end.','You never needed regular deliveries from Earth.','Your base made 80% of what it needs.','You got your water from Moon ice.','Your batteries got you through the long night.','You packed 4 tonnes or less.','Your fans meter reached 80%.','You finished 20 days early.','You got all three bonus questions right.','You finished as the Lead Scientist.'],
  score:['Astronauts on the Moon','Supplies left','Moon-made','Science','Fans','Money left',null,'Bonus questions','Help from Earth'],
  nasa:{LANDING:'Real astronauts plan to land near the South Pole, close to sunny hills and icy craters.',POWER:'NASA is building both standing solar panels and small nuclear power plants for the Moon.',WATER:'The first crews will bring water with them. Later, the plan is to recycle almost all of it and use Moon ice.',AIR:'The first crews will bring oxygen tanks. Scientists are testing ways to make oxygen from ice and Moon dirt.',SHELTER:'First, astronauts will live in their lander. Later they will get a real home, maybe covered in Moon dirt. Nobody has explored a lava cave yet!',FOOD:'The first crews will eat space food. An experiment will test how plants grow on the Moon.',INDUSTRY:'NASA is paying for research into building landing pads and roads from Moon dirt.',FUTURE:'The real Moon missions are mostly about science, and practising for a trip to Mars one day.'},
@@ -1516,12 +1542,8 @@ function openNotebook(){ const have=notebook(); const m=$('tech-modal');
 
 // ---------- state
 let S=null, sel=-1, mode='choose', last=null, setup={bg:null,daily:true,deep:false,names:CREWDEF.map(c=>c.def),cargo:{},kids:false}; try{ setup.deep=localStorage.getItem('lunar-trail-deep')==='1'; setup.kids=localStorage.getItem('lunar-trail-kids')==='1'; }catch(e){}
-const KIDS_BUDGET=100, KIDS_RISK=0.6, RESCUE_PTS=150;
+const KIDS_BUDGET=60, KIDS_RISK=0.6, RESCUE_PTS=150;
 const deep=()=>setup.deep&&!(S&&S.kids);
-// income paid at the end of every phase: research grants from science, funding from public support
-function grants(){ return Math.min(30,Math.round(S.science*0.2)); }
-function funding(){ return Math.round((S.support-50)*0.4); }
-function income(){ return grants()+funding()-S.imports*10; }
 function today(){ return new Date().toISOString().slice(0,10); }
 function hash32(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } h^=h>>>13; h=Math.imul(h,0x5bd1e995); h^=h>>>15; return h>>>0; }
 function rnd(tag){ return hash32(S.seed+'|'+tag)/4294967296; }
@@ -1577,7 +1599,6 @@ function chipsFor(o,actual){
   if(o.indep) a.push(['+'+o.indep+' INDEPENDENCE','warn']);
   if(o.science>0) a.push(['+'+o.science+' SCIENCE','sci']);
   if(o.support) a.push([(o.support>0?'+':'')+o.support+' SUPPORT',o.support>0?'good':'bad']);
-  if(!actual){ const sup=o.support+(o.science>0?Math.round(o.science/5):0); const d=Math.round(Math.max(0,o.science)*0.2+sup*0.4); if(Math.abs(d)>=2) a.push([(d>0?'+':'-')+'$'+Math.abs(d)+'M INCOME EACH PHASE',d>0?'good':'bad']); }
   for(const s of o.syn||[]) a.push(['SYNERGY: '+s,'sci']);
   if(o.days) a.push(['+'+o.days+(o.days===1?' DAY':' DAYS'),'warn']);
   if(o.crewLoss) a.push(['-'+o.crewLoss+' CREW','bad']);
@@ -1683,8 +1704,7 @@ function buildCargo(){
   note.textContent='\u00a0'; refresh();
 }
 function renderStats(prev){
-  const inc=income();
-  const defs=[['budget','s-budget','coin','BUDGET','$'+S.budget+'M'+(inc?'<span class="lg"> '+(inc>0?'+':'-')+'$'+Math.abs(inc)+'/PH</span>':'')],['crew','s-crew','crew','CREW',crewCount()+'<span class="lg"> / 4</span>'],['supplies','s-sup','box','SUPPLIES',S.supplies+'%'],['indep','s-ind','loop','INDEPENDENCE',S.indep+'%'],['science','s-sci','flask','SCIENCE',String(S.science)],['support','s-supp','heart','SUPPORT',S.support+'%'],['day','s-day','clock','DAY',S.day+'<span class="lg"> / '+DEADLINE+'</span>']];
+  const defs=[['budget','s-budget','coin','BUDGET','$'+S.budget+'M'],['crew','s-crew','crew','CREW',crewCount()+'<span class="lg"> / 4</span>'],['supplies','s-sup','box','SUPPLIES',S.supplies+'%'],['indep','s-ind','loop','INDEPENDENCE',S.indep+'%'],['science','s-sci','flask','SCIENCE',String(S.science)],['support','s-supp','heart','SUPPORT',S.support+'%'],['day','s-day','clock','DAY',S.day+'<span class="lg"> / '+DEADLINE+'</span>']];
   const cur={budget:S.budget,crew:crewCount(),supplies:S.supplies,indep:S.indep,science:S.science,support:S.support,day:S.day};
   $('stats').innerHTML=defs.map(([k,c,ic,l,v])=>'<div class="stat '+c+(prev&&prev[k]!==cur[k]?' flash':'')+'">'+icon(ic)+'<div><small>'+(S.kids&&KUI.stats[l]||l)+'</small><b>'+v+'</b></div></div>').join('');
   return cur;
@@ -1731,7 +1751,7 @@ function renderGame(prev){
     if(S.mapMode) sceneFocus(0.5); else if(chooser&&SLOT[chooser.key]) sceneFocus(SLOT[chooser.key][0]);
   } else {
     const r=last; const endNow=S.over||S.qi>=S.queue.length;
-    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>'+(S.kids?'COOL FACT':'MISSION FACT')+'</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"'+(deep()?' open':'')+'><summary>'+(S.kids?'SCIENCE CARD: '+esc(KTECH[id][0].toUpperCase()):'TECH FILE: '+esc(TECH[id].name.toUpperCase()))+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
+    host.innerHTML=dots()+'<div class="dk-l"><div class="sit-head'+(r.type!=='core'?' event':'')+'"><span class="ico">'+icon(r.icon)+'</span><div><small>'+esc(r.key)+'</small><h1>'+esc(r.label)+'</h1></div></div><div class="result"><p class="out">'+esc(r.out)+'</p><div class="chips">'+chipsFor(r.o,true)+'</div>'+(r.upkeep?'<p class="upkeep">'+esc(r.upkeep)+'</p>':'')+'</div></div><div class="dk-r"><div class="result">'+(r.fact?'<div class="factbox"><small>'+(S.kids?'COOL FACT':'MISSION FACT')+'</small><p>'+esc(r.fact)+'</p></div>':'')+(r.tech||[]).map(id=>'<details class="techd"><summary>'+(S.kids?'SCIENCE CARD: '+esc(KTECH[id][0].toUpperCase()):'TECH FILE: '+esc(TECH[id].name.toUpperCase()))+'</summary>'+techHtml(id)+'</details>').join('')+'</div><button class="btn confirm" id="next">'+(endNow?(S.over?'SEE YOUR SCORE':'BONUS ROUND'):'CONTINUE')+' <span aria-hidden="true">&gt;</span></button></div>';
     $('next').addEventListener('click',()=>{ sfx('click'); S.nightNow=false; S.stormNow=false; S.sitNow=null; if(S.over){ finish(); } else if(S.qi>=S.queue.length){ startQuiz(); } else { const go=()=>{ mode='choose'; sel=-1; renderGame(); window.scrollTo(0,0); }; if(last.type==='core') phaseComplete(last.key,go); else go(); } });
     $('next').focus({preventScroll:true});
     if(r.type==='core') sceneFocus(r.key==='LANDING'? 0.16 : (SLOT[PHASE_KEY[r.key]]||[0.3])[0]);
@@ -1754,13 +1774,8 @@ function resolve(it,choice){
   let upkeep='';
   if(it.type==='core'){
     S.day+=25; const cold=(S.f.site==='floor'?1:0)+(S.f.home==='inflatable'?1:0), loop=S.f.loop?3:0; const drain=Math.max(1,Math.max(3,11-Math.floor(S.indep/10))+cold-loop), fee=S.imports*10; S.supplies-=drain; S.budget-=fee;
-    const g=grants(), fu=funding(); S.budget+=g+fu;
-    if(S.kids){ upkeep='Your crew used up '+drain+'% of the supplies this phase.'+(fee?' Deliveries from Earth cost $'+fee+'M.':'')+(cold?' It is so cold that the heaters needed extra.':'')+(loop?' Your greenhouse and water recycler work together, so you used '+loop+'% less!':'');
-      if(g) upkeep+=' Scientists on Earth paid you $'+g+'M for your discoveries!';
-      if(fu>0) upkeep+=' Your fans sent $'+fu+'M!'; else if(fu<0) upkeep+=' Not enough people are cheering for you, so you lost $'+(-fu)+'M.'; }
-    else { upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'')+(loop?' Your greenhouse and water recycler work as a closed loop and saved '+loop+'%.':'');
-      if(g) upkeep+=' Your science earned $'+g+'M in research grants.';
-      if(fu>0) upkeep+=' Public support brought in $'+fu+'M of funding.'; else if(fu<0) upkeep+=' With public support below 50%, you lost $'+(-fu)+'M of funding.'; }
+    if(S.kids){ upkeep='Your crew used up '+drain+'% of the supplies this phase.'+(fee?' Deliveries from Earth cost $'+fee+'M.':'')+(cold?' It is so cold that the heaters needed extra.':'')+(loop?' Your greenhouse and water recycler work together, so you used '+loop+'% less!':'');}
+    else { upkeep='Living on the Moon this phase used '+drain+'% of your supplies'+(fee?' and $'+fee+'M in resupply flights.':'.')+(cold?' Extra heating is part of that.':'')+(loop?' Your greenhouse and water recycler work as a closed loop and saved '+loop+'%.':'');}
     const flagKey=CORE[it.id].flag; S.picks[it.id]={label:label.charAt(0)+label.slice(1).toLowerCase(),v:S.f[flagKey]};
   } else { S.day+= it.type==='sit'? 8 : 0; }
   if(o.delayCost) upkeep=(upkeep?upkeep+' ':'')+(S.kids?'Waiting around used up another '+o.delayCost+'% of supplies.':'The delay used another '+o.delayCost+'% of supplies.');
@@ -1851,7 +1866,7 @@ function riskReveal(o,label,then){
   const needle=$('rneedle'), t0=performance.now(); let phase=0, timer=null, ended=false;
   const place=x=>{ needle.style.left=Math.max(0,Math.min(100,x))+'%'; };
   const reveal=()=>{ if(phase) return; phase=1; place(roll+0.5);
-    const v=$('rk-verdict'); v.textContent= saved? 'SAVED BY YOUR '+CARGO_BY[o.usedGuard].name.toUpperCase() : hit? (S.kids?'UH OH!':'FAILURE') : (S.kids?'PHEW, IT WORKED!':'SUCCESS'); v.className='rk-verdict '+(saved?'sv':hit?'ko':'ok');
+    const v=$('rk-verdict'); v.textContent= saved? 'SAVED BY YOUR '+CARGO_BY[o.usedGuard].name.toUpperCase() : hit? (S.kids?'UH OH!':'FAILURE') : (S.kids?'PHEW, IT WORKED!':'SUCCESS'); v.className='rk-verdict '+(saved?'sv':hit?'ko':'ok'); try{ v.scrollIntoView({block:'nearest'}); }catch(e){}
     $('rk-note').textContent= S.kids? 'The arrow stopped at '+roll+'. Anything below '+p+' means trouble.' : 'The marker landed on '+roll+'. Anything below '+p+' meant trouble.'; sfx(saved?'confirm':hit?'bad':'good'); setTimeout(end,hold); };
   const end=()=>{ if(ended) return; ended=true; clearInterval(timer); then(); };
   sfx('roll'); place(50);
